@@ -359,19 +359,18 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
           surface,
           edgeClear: 0,
           refraction: {
-            paint: (back, front) => {
+            paint: (back) => {
               back.translate(padX, padTop)
-              front.translate(padX, padTop)
-              paintOptions(back, front, root, selectedColor, through, () => {
+              paintOptions(back, back, root, selectedColor, through, () => {
                 view.dirty = true
                 engine.wake()
               })
             },
-            refract: lerp(6, 37, pc) * OPTICS * lerp(0.06, 1, pc),
-            magnify: 0.12 * pc,
-            dispersion: 0.12 * pc,
-            blurCenter: lerp(0.35, 4, frost),
-            blurEdge: lerp(2.2, 4, frost),
+            refract: lerp(6, 32, pc) * OPTICS * lerp(0.06, 1, pc),
+            magnify: 0.08 * pc,
+            dispersion: 0.1 * pc,
+            blurCenter: lerp(0.25, 1.8, frost),
+            blurEdge: lerp(1.2, 2.2, frost),
             frost,
           },
           cursorLight: true,
@@ -623,7 +622,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       <canvas
         ref={canvasRef}
         aria-hidden
-        style={{ position: 'absolute', zIndex: 30, maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0 }}
+        style={{ position: 'absolute', zIndex: 10, maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0 }}
       />
     </>
   )

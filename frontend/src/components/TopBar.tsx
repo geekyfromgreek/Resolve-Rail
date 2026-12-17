@@ -69,6 +69,14 @@ export function TopBar({ activeCaseId }: { activeCaseId?: string }) {
               Intake
             </Link>
             <Link
+              to="/hub"
+              className={`px-2.5 py-1.5 text-xs font-medium rounded whitespace-nowrap transition-subtle ${
+                location.pathname === '/hub' ? 'bg-[#2A2926] text-[#FFFFFF]' : 'text-[#A8A29E] hover:text-[#FFFFFF]'
+              }`}
+            >
+              Org Hub
+            </Link>
+            <Link
               to="/profiles"
               className={`px-2.5 py-1.5 text-xs font-medium rounded whitespace-nowrap transition-subtle ${
                 location.pathname === '/profiles' ? 'bg-[#2A2926] text-[#FFFFFF]' : 'text-[#A8A29E] hover:text-[#FFFFFF]'
@@ -94,7 +102,8 @@ export function TopBar({ activeCaseId }: { activeCaseId?: string }) {
             size="md"
             value={isUserView ? userViewPath : currentRolePath}
             onValueChange={(val: string) => navigate(val)}
-            highlightClassName="bg-[#C23B22] text-[#FFFFFF]"
+            highlightClassName="bg-[#C23B22]"
+            activeTextClassName="text-[#FFFFFF]"
             className="bg-[#232220] text-[#D6D3CD] border border-[#32302C]"
             options={[
               { value: userViewPath, label: 'User View' },
@@ -156,6 +165,7 @@ export function TopBar({ activeCaseId }: { activeCaseId?: string }) {
         <div className="border-t border-[#2A2926] bg-[#181816] px-4 py-3.5 flex flex-col gap-2 md:hidden animate-slide-down">
           {[
             { to: '/', label: 'New Case Intake', tag: 'Step 1' },
+            { to: '/hub', label: 'Org Consoles & Relay Hub', tag: 'Workspaces' },
             { to: '/profiles', label: 'Org Profiles & Hot-Swap', tag: 'Protocol' },
             { to: '/telemetry', label: 'DPDP Aggregated Telemetry', tag: 'k >= 5' },
             { to: '/logs/outbound', label: 'Outbound Mail & Webhook Log', tag: 'Relay' },

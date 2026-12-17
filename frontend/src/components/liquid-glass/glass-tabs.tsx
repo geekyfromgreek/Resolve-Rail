@@ -34,6 +34,8 @@ export type GlassTabsProps<T extends string> = {
   size?: 'sm' | 'md' | 'lg'
   /** Classes of the selected (resting) pill; its background colour is the lens colour. */
   highlightClassName?: string
+  /** Explicit text colour class applied to the selected option label (rendered at z-20 above the lens). */
+  activeTextClassName?: string
   className?: string
 }
 
@@ -58,6 +60,7 @@ export function GlassTabs<T extends string>({
   name,
   size = 'md',
   highlightClassName = 'bg-white dark:bg-neutral-700',
+  activeTextClassName = 'text-[#141413] dark:text-white',
   className = '',
   ...aria
 }: GlassTabsProps<T>) {
@@ -85,15 +88,15 @@ export function GlassTabs<T extends string>({
             aria-label={o['aria-label']}
             className={`relative inline-flex cursor-pointer items-center justify-center rounded-full font-semibold whitespace-nowrap transition-colors duration-200 outline-none [[data-glass-moving]_&]:transition-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] [&_svg]:shrink-0 ${sizes[size]} ${
               selected
-                ? 'text-neutral-900 dark:text-white [[data-glass-traveling]_&]:text-neutral-500 dark:[[data-glass-traveling]_&]:text-neutral-400'
-                : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
+                ? activeTextClassName
+                : 'text-[#57534E] hover:text-[#141413] dark:text-neutral-400 dark:hover:text-white'
             }`}
           >
             {selected && (
               <span
                 aria-hidden
                 data-glass-highlight=""
-                className={`absolute inset-0 rounded-full [[data-glass-moving]_&]:opacity-0 ${highlightClassName}`}
+                className={`absolute inset-0 z-0 rounded-full [[data-glass-moving]_&]:opacity-0 ${highlightClassName}`}
               />
             )}
             {o.icon && <span className="relative z-20 flex">{o.icon}</span>}

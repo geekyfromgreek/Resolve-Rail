@@ -183,11 +183,11 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
       <section aria-label="Demo Scenarios" className="mb-6 animate-rise-delay-2">
         <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-semibold uppercase tracking-wider text-[#141413]">
-            Choose a Sample Dispute (or Write Your Own Below)
+            Choose a Sample Dispute
           </span>
-          <span className="text-xs text-[#57534E]">Click any card to prefill text and sample evidence</span>
+          <span className="text-xs text-[#57534E]">Swipe or tap any card to prefill</span>
         </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-1.5 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-3 sm:overflow-visible no-scrollbar">
           {scenarios.map((sc, idx) => {
             const active = selectedScenarioId === sc.id;
             const orgCountBadge = sc.pack_id === 'parcel_courier' ? '2 Orgs' : '3 Orgs';
@@ -197,7 +197,7 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
                 key={sc.id}
                 onClick={() => applyScenario(sc)}
                 style={{ animationDelay: `${idx * 55}ms` }}
-                className={`text-left rounded-2xl p-4 cursor-pointer hover-lift press-scale animate-card-pop ${
+                className={`min-w-[82%] sm:min-w-0 snap-center shrink-0 text-left rounded-2xl p-4 cursor-pointer hover-lift press-scale animate-card-pop ${
                   active
                     ? 'surface-glass border-[#C23B22] border-l-4 border-l-[#C23B22]'
                     : 'surface-glass-subtle hover:border-[#141413]/40'
@@ -226,7 +226,8 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
               size="md"
               value={language}
               onValueChange={handleLanguageSwitch}
-              highlightClassName="bg-[#FFFFFF] text-[#141413]"
+              highlightClassName="bg-[#FFFFFF]"
+              activeTextClassName="text-[#141413]"
               className="bg-[#EFECE5]"
               options={[
                 { value: 'en', label: 'English' },

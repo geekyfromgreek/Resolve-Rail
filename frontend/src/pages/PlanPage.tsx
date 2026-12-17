@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { GlassActionButton, GlassBadge, GlassButton } from '@/components/liquid-glass';
+import { GlassActionButton, GlassBadge, GlassButton, GlassTabs } from '@/components/liquid-glass';
 import { StepProgress } from '../components/StepProgress';
 import { api } from '../lib/api';
 import { humanCategoryLabel, humanFieldLabel, humanIssueLabel } from '../lib/labels';
@@ -13,6 +13,7 @@ export function PlanPage({ onCaseActive }: { onCaseActive: (id: string) => void 
   const [canonical, setCanonical] = useState<CanonicalRecord | null>(null);
   const [authUser, setAuthUser] = useState('');
   const [busy, setBusy] = useState(false);
+  const [mobileSection, setMobileSection] = useState<'mask' | 'facts' | 'route'>('mask');
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -98,8 +99,26 @@ export function PlanPage({ onCaseActive }: { onCaseActive: (id: string) => void 
           </span>
         </div>
 
+        {/* Mobile Segmented Screen Switcher (< 768px) */}
+        <div className="md:hidden">
+          <GlassTabs
+            aria-label="Review Sections"
+            size="sm"
+            value={mobileSection}
+            onValueChange={setMobileSection}
+            highlightClassName="bg-[#FFFFFF]"
+            activeTextClassName="text-[#C23B22]"
+            className="bg-[#EFECE5] w-full justify-between"
+            options={[
+              { value: 'mask', label: '1. PII Mask' },
+              { value: 'facts', label: '2. Facts' },
+              { value: 'route', label: '3. Routing' },
+            ]}
+          />
+        </div>
+
         {/* Local PII Masking Preview */}
-        <div className="surface-glass rounded-2xl border-t-2 border-t-[#141413] p-4 sm:p-5 animate-rise">
+        <div className={`${mobileSection === 'mask' ? 'block animate-screen-enter' : 'hidden md:block'} surface-glass rounded-2xl border-t-2 border-t-[#141413] p-4 sm:p-5 md:animate-rise`}>
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
               <h2 className="text-sm font-semibold text-[#141413]">Sensitive Details Masked Locally</h2>
@@ -136,7 +155,7 @@ export function PlanPage({ onCaseActive }: { onCaseActive: (id: string) => void 
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Editable Canonical Case Record */}
-          <div className="surface-glass lg:col-span-7 rounded-2xl p-4 sm:p-5 space-y-4 animate-card-pop">
+          <div className={`${mobileSection === 'facts' ? 'block animate-screen-enter' : 'hidden md:block'} surface-glass lg:col-span-7 rounded-2xl p-4 sm:p-5 space-y-4 md:animate-card-pop`}>
             <div className="flex items-center justify-between border-b border-[#E5E2DC] pb-3">
               <h2 className="text-sm font-semibold text-[#141413]">Canonical Case Record</h2>
               <span className="text-xs text-[#57534E]">Edit any field before routing</span>
@@ -253,7 +272,7 @@ export function PlanPage({ onCaseActive }: { onCaseActive: (id: string) => void 
           </div>
 
           {/* Org Plan & Dependency Graph */}
-          <div className="surface-glass lg:col-span-5 rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4 animate-slide-in-right">
+          <div className={`${mobileSection === 'route' ? 'flex animate-screen-enter' : 'hidden md:flex'} surface-glass lg:col-span-5 rounded-2xl p-4 sm:p-5 flex-col justify-between space-y-4 md:animate-slide-in-right`}>
             <div className="space-y-4">
               <div className="flex items-center justify-between border-b border-[#E5E2DC] pb-3">
                 <h2 className="text-sm font-semibold text-[#141413]">Detected Organization Plan</h2>
@@ -315,7 +334,7 @@ export function PlanPage({ onCaseActive }: { onCaseActive: (id: string) => void 
             )}
 
             <div
-              className="flex justify-end touch-pan-y"
+              className="hidden md:flex justify-end touch-pan-y"
               onTouchStart={(e) => {
                 (e.currentTarget as any)._sx = e.touches[0].clientX;
               }}
@@ -340,6 +359,36 @@ export function PlanPage({ onCaseActive }: { onCaseActive: (id: string) => void 
               </GlassActionButton>
             </div>
           </div>
+        </div>
+
+        {/* Mobile Persistent Action Button across all 3 Plan tabs */}
+        <div
+          className="md:hidden surface-glass rounded-2xl p-3.5 flex items-center justify-between gap-3 touch-pan-y"
+          onTouchStart={(e) => {
+            (e.currentTarget as any)._sx = e.touches[0].clientX;
+          }}
+          onTouchEnd={(e) => {
+            const sx = (e.currentTarget as any)._sx;
+            if (typeof sx === 'number' && e.changedTouches[0].clientX - sx > 36 && !busy) {
+              handleComposeAndProceed().catch(() => {});
+            }
+          }}
+        >
+          <span className="text-[11px] text-[#57534E]">
+            {caseData.org_plan.length} orgs matched
+          </span>
+          <GlassActionButton
+            size="md"
+            material="tinted"
+            className="bg-[#C23B22] text-[#FFFFFF]"
+            pendingLabel="Composing..."
+            successLabel="Drafts Ready"
+            errorLabel="Retry Compose"
+            disabled={busy}
+            onAction={handleComposeAndProceed}
+          >
+            Compose Per-Org Drafts
+          </GlassActionButton>
         </div>
       </main>
     </>

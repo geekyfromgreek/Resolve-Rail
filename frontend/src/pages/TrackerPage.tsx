@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Copy, Check } from 'lucide-react';
-import { GlassButton, GlassCard } from '@/components/liquid-glass';
+import { GlassButton, GlassCard, GlassTabs } from '@/components/liquid-glass';
 import { LedgerDrawer } from '../components/LedgerDrawer';
 import { StatusPill } from '../components/StatusPill';
 import { StepProgress } from '../components/StepProgress';
@@ -24,6 +24,7 @@ export function TrackerPage({ onCaseActive }: { onCaseActive: (id: string) => vo
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [ledgerOpen, setLedgerOpen] = useState(false);
   const [copiedRef, setCopiedRef] = useState<string | null>(null);
+  const [mobileTab, setMobileTab] = useState<'tickets' | 'activity'>('tickets');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -348,53 +349,89 @@ export function TrackerPage({ onCaseActive }: { onCaseActive: (id: string) => vo
           </table>
         </div>
 
-        {/* Mobile Stacked Ticket Cards */}
+        {/* Mobile Segmented Screen Switcher + Stacked Ticket Cards / Activity Feed */}
         <section className="md:hidden space-y-3">
-          {caseData.tickets.map((t, idx) => {
-            const injectedKeys = Object.entries(t.payload).filter(([k]) => k.endsWith('_ref'));
-            return (
-              <div
-                key={t.id}
-                style={{ animationDelay: `${idx * 55}ms` }}
-                className="surface-glass rounded-2xl p-4 space-y-2.5 animate-card-pop"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <div className="text-sm font-semibold text-[#141413]">{t.org_name}</div>
-                    <div className="font-mono-code text-xs text-[#141413] mt-0.5">{t.external_ref || 'PENDING'}</div>
-                  </div>
-                  <StatusPill status={t.normalized_status} rawStatus={t.raw_status} />
-                </div>
-                {injectedKeys.map(([k, v]) => (
-                  <div key={k} className="font-mono-code text-[11px] text-[#1E3A5F]">
-                    {k}: {String(v)}
-                  </div>
-                ))}
-                <div className="flex items-center justify-between text-xs border-t border-[#E5E2DC] pt-2">
-                  <span className="text-[#57534E]">SLA Countdown:</span>
-                  <span className={`font-mono-code tabular-nums ${t.sla_breached ? 'text-[#C23B22] font-semibold' : 'text-[#141413]'}`}>
-                    {formatCountdown(t.first_response_due, t.sla_breached)}
-                  </span>
-                </div>
-                <div className="flex gap-2 pt-1">
-                  <GlassButton
-                    size="sm"
-                    material="clear"
-                    disabled={busy || t.sla_breached}
-                    onClick={() => handleFastForwardSla(t.id)}
-                    className="flex-1"
+          <GlassTabs
+            aria-label="Tracker Sections"
+            size="sm"
+            value={mobileTab}
+            onValueChange={setMobileTab}
+            highlightClassName="bg-[#FFFFFF]"
+            activeTextClassName="text-[#C23B22]"
+            className="bg-[#EFECE5] w-full justify-between"
+            options={[
+              { value: 'tickets', label: `Tickets (${caseData.tickets.length})` },
+              { value: 'activity', label: `Activity (${caseData.ledger.length})` },
+            ]}
+          />
+
+          {mobileTab === 'tickets' ? (
+            <div className="space-y-3 animate-screen-enter">
+              {caseData.tickets.map((t, idx) => {
+                const injectedKeys = Object.entries(t.payload).filter(([k]) => k.endsWith('_ref'));
+                return (
+                  <div
+                    key={t.id}
+                    style={{ animationDelay: `${idx * 55}ms` }}
+                    className="surface-glass rounded-2xl p-4 space-y-2.5 animate-card-pop"
                   >
-                    {t.sla_breached ? 'SLA Breached' : 'Fast-Forward SLA'}
-                  </GlassButton>
-                  <GlassButton asChild size="sm" material="tinted" className="flex-1 bg-[#141413] text-[#FFFFFF]">
-                    <Link to={`/sandbox/${t.org_slug}`}>
-                      Open Console
-                    </Link>
-                  </GlassButton>
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="text-sm font-semibold text-[#141413]">{t.org_name}</div>
+                        <div className="font-mono-code text-xs text-[#141413] mt-0.5">{t.external_ref || 'PENDING'}</div>
+                      </div>
+                      <StatusPill status={t.normalized_status} rawStatus={t.raw_status} />
+                    </div>
+                    {injectedKeys.map(([k, v]) => (
+                      <div key={k} className="font-mono-code text-[11px] text-[#1E3A5F]">
+                        {k}: {String(v)}
+                      </div>
+                    ))}
+                    <div className="flex items-center justify-between text-xs border-t border-[#E5E2DC] pt-2">
+                      <span className="text-[#57534E]">SLA Countdown:</span>
+                      <span className={`font-mono-code tabular-nums ${t.sla_breached ? 'text-[#C23B22] font-semibold' : 'text-[#141413]'}`}>
+                        {formatCountdown(t.first_response_due, t.sla_breached)}
+                      </span>
+                    </div>
+                    <div className="flex gap-2 pt-1">
+                      <GlassButton
+                        size="sm"
+                        material="clear"
+                        disabled={busy || t.sla_breached}
+                        onClick={() => handleFastForwardSla(t.id)}
+                        className="flex-1"
+                      >
+                        {t.sla_breached ? 'SLA Breached' : 'Fast-Forward SLA'}
+                      </GlassButton>
+                      <GlassButton asChild size="sm" material="tinted" className="flex-1 bg-[#141413] text-[#FFFFFF]">
+                        <Link to={`/sandbox/${t.org_slug}`}>
+                          Open Console
+                        </Link>
+                      </GlassButton>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="space-y-2.5 animate-screen-enter">
+              {caseData.ledger.map((ev, idx) => (
+                <div
+                  key={ev.seq}
+                  style={{ animationDelay: `${idx * 40}ms` }}
+                  className="surface-glass rounded-2xl p-3.5 text-xs space-y-1 animate-card-pop"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-[#141413]">{ev.event_type}</span>
+                    <span className="font-mono-code text-[10px] text-[#57534E]">#{ev.seq}</span>
+                  </div>
+                  <div className="font-mono-code text-[11px] text-[#57534E] truncate">
+                    Hash: {ev.event_hash.slice(0, 20)}...
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              ))}
+            </div>
+          )}
         </section>
 
         {/* Bottom Integrity Disclaimer Strip */}

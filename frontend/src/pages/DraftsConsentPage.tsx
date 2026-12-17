@@ -385,21 +385,28 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
 
         {/* Mobile Segmented Organization Switcher (< 768px) */}
         <div className="md:hidden space-y-4">
-          <div className="overflow-x-auto pb-1">
+          <div className="overflow-x-auto pb-1 no-scrollbar">
             <GlassTabs
               aria-label="Organization Drafts"
               size="sm"
               value={mobileOrgSlug}
               onValueChange={setMobileOrgSlug}
-              highlightClassName="bg-[#FFFFFF] text-[#C23B22]"
+              highlightClassName="bg-[#FFFFFF]"
+              activeTextClassName="text-[#C23B22]"
               className="bg-[#EFECE5]"
-              options={caseData.drafts.map((d) => ({
-                value: d.org_slug,
-                label: (caseData.org_plan.find((p) => p.org_slug === d.org_slug)?.org_name || d.org_slug).replace(' (Demo)', ''),
-              }))}
+              options={caseData.drafts.map((d) => {
+                const raw = (caseData.org_plan.find((p) => p.org_slug === d.org_slug)?.org_name || d.org_slug)
+                  .replace(' (Demo)', '')
+                  .replace('Cybercrime / NCRP Intake', 'NCRP')
+                  .replace(' Bank', '')
+                  .replace(' UPI', '');
+                return { value: d.org_slug, label: raw };
+              })}
             />
           </div>
-          {caseData.drafts.filter((d) => d.org_slug === mobileOrgSlug).map(renderDraftCard)}
+          <div key={mobileOrgSlug} className="animate-screen-enter">
+            {caseData.drafts.filter((d) => d.org_slug === mobileOrgSlug).map(renderDraftCard)}
+          </div>
         </div>
 
         {/* Tablet (2-col) & Desktop (3-col side-by-side) Comparison */}
