@@ -12,6 +12,8 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@ui-sdk/core": "^0.1.0-beta.13",
+    "@ui-sdk/react": "^0.1.0-beta.13",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "jspdf": "^4.2.1",

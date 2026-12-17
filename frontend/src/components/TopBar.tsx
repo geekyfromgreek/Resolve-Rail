@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronDown, Menu, X } from 'lucide-react';
+import { GlassTabs } from '@/components/liquid-glass';
 import { api, getRuntimeMode } from '../lib/api';
 import type { OrgProfileItem } from '../types';
 
@@ -86,41 +87,21 @@ export function TopBar({ activeCaseId }: { activeCaseId?: string }) {
           </nav>
         </div>
 
-        {/* Desktop Role Switcher */}
+        {/* Desktop Role Switcher (Liquid Glass Lens Tabs) */}
         <div className="hidden md:flex items-center gap-2 shrink-0">
-          <div className="inline-flex items-center rounded border border-[#2F2E2A] bg-[#1E1E1C] p-0.5 whitespace-nowrap">
-            <Link
-              to={userViewPath}
-              className={`px-2.5 py-1 text-xs font-medium rounded-sm whitespace-nowrap transition-subtle ${
-                isUserView ? 'bg-[#FFFFFF] text-[#141413]' : 'text-[#D6D3CD] hover:text-[#FFFFFF]'
-              }`}
-            >
-              User View
-            </Link>
-            {fintechRoles.map((r) => (
-              <Link
-                key={r.path}
-                to={r.path}
-                className={`px-2.5 py-1 text-xs font-medium rounded-sm whitespace-nowrap transition-subtle ${
-                  location.pathname === r.path
-                    ? 'bg-[#C23B22] text-[#FFFFFF]'
-                    : 'text-[#D6D3CD] hover:text-[#FFFFFF]'
-                }`}
-              >
-                {r.label}
-              </Link>
-            ))}
-            <Link
-              to="/logs/outbound"
-              className={`px-2.5 py-1 text-xs font-medium rounded-sm whitespace-nowrap transition-subtle ${
-                location.pathname === '/logs/outbound'
-                  ? 'bg-[#FFFFFF] text-[#141413]'
-                  : 'text-[#D6D3CD] hover:text-[#FFFFFF]'
-              }`}
-            >
-              Outbound Log
-            </Link>
-          </div>
+          <GlassTabs
+            aria-label="Perspective Switcher"
+            size="md"
+            value={isUserView ? userViewPath : currentRolePath}
+            onValueChange={(val: string) => navigate(val)}
+            highlightClassName="bg-[#C23B22] text-[#FFFFFF]"
+            className="bg-[#232220] text-[#D6D3CD] border border-[#32302C]"
+            options={[
+              { value: userViewPath, label: 'User View' },
+              ...fintechRoles.map((r) => ({ value: r.path, label: r.label })),
+              { value: '/logs/outbound', label: 'Outbound Log' },
+            ]}
+          />
 
           {extraOrgs.length > 0 && (
             <div className="relative">

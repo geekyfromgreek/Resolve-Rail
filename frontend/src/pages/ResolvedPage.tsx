@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { GlassButton } from '@/components/liquid-glass';
 import { LedgerDrawer } from '../components/LedgerDrawer';
 import { StatusPill } from '../components/StatusPill';
 import { StepProgress } from '../components/StepProgress';
@@ -60,21 +61,18 @@ export function ResolvedPage({ onCaseActive }: { onCaseActive: (id: string) => v
               Forensic Closure &amp; Audit Summary
             </h1>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setLedgerOpen(true)}
-              className="rounded border border-[#E5E2DC] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#141413] hover:bg-[#F2EFE9]"
-            >
+          <div className="flex flex-wrap items-center gap-2.5">
+            <GlassButton size="md" material="clear" onClick={() => setLedgerOpen(true)}>
               Inspect Hash Chain
-            </button>
-            <button
-              type="button"
+            </GlassButton>
+            <GlassButton
+              size="md"
+              material="tinted"
+              className="bg-[#C23B22] text-[#FFFFFF]"
               onClick={() => api.downloadForensicPdf(caseData.id)}
-              className="rounded bg-[#C23B22] px-4 py-2 text-xs font-medium text-[#FFFFFF] hover:bg-[#A6311B]"
             >
               Download PDF Forensic Pack
-            </button>
+            </GlassButton>
           </div>
         </div>
 

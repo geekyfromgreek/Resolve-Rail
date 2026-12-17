@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Copy, Check } from 'lucide-react';
+import { GlassButton } from '@/components/liquid-glass';
 import { LedgerDrawer } from '../components/LedgerDrawer';
 import { StatusPill } from '../components/StatusPill';
 import { StepProgress } from '../components/StepProgress';
@@ -140,26 +141,22 @@ export function TrackerPage({ onCaseActive }: { onCaseActive: (id: string) => vo
               Unified Resolution Tracker
             </h1>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
+          <div className="flex flex-wrap items-center gap-2.5">
+            <GlassButton
+              size="md"
+              material="clear"
               onClick={() => setLedgerOpen(true)}
-              className={`rounded border px-3 py-1.5 text-xs font-medium transition-subtle ${
-                caseData.ledger_verification.valid
-                  ? 'border-[#E5E2DC] bg-[#FFFFFF] text-[#141413] hover:bg-[#F2EFE9]'
-                  : 'border-[#C23B22] bg-[#FCEAE6] text-[#9A2B17]'
-              }`}
+              className={caseData.ledger_verification.valid ? '' : 'border-[#C23B22] text-[#9A2B17]'}
             >
               {caseData.ledger_verification.valid
                 ? `Verify Hash Chain (${caseData.ledger.length} events)`
                 : `Tamper Alert at #${caseData.ledger_verification.broken_at_seq}`}
-            </button>
-            <Link
-              to={`/cases/${caseData.id}/resolved`}
-              className="rounded border border-[#141413] bg-[#141413] px-3 py-1.5 text-xs font-medium text-[#FFFFFF] hover:bg-[#2B2B29]"
-            >
-              Forensic Record &amp; PDF
-            </Link>
+            </GlassButton>
+            <GlassButton asChild size="md" material="tinted" className="bg-[#141413] text-[#FFFFFF]">
+              <Link to={`/cases/${caseData.id}/resolved`}>
+                Forensic Record &amp; PDF
+              </Link>
+            </GlassButton>
           </div>
         </div>
 

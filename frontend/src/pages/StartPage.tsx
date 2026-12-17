@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Paperclip, X } from 'lucide-react';
+import { GlassActionButton, GlassTabs } from '@/components/liquid-glass';
 import { api } from '../lib/api';
 import { humanCategoryLabel } from '../lib/labels';
 import type { ScenarioFixture } from '../types';
@@ -68,11 +69,11 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
     if (dropped.length > 0) setUploadedFiles((prev) => [...prev, ...dropped]);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const compileCaseAction = async () => {
     if (!rawText.trim()) {
-      setError('Enter a dispute description or select a scenario first.');
-      return;
+      const msg = 'Enter a dispute description or select a scenario first.';
+      setError(msg);
+      throw new Error(msg);
     }
     setSubmitting(true);
     setError(null);
@@ -90,9 +91,15 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
       navigate(`/cases/${created.id}/plan`);
     } catch (err: any) {
       setError(err.message || 'Failed to compile case.');
+      throw err;
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await compileCaseAction().catch(() => {});
   };
 
   return (
@@ -197,27 +204,21 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
 
       <form onSubmit={handleSubmit} className="rounded border border-[#D8D3C8] border-t-2 border-t-[#141413] bg-[#FFFFFF] p-4 sm:p-6 space-y-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[#E5E2DC] pb-4">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             <span className="text-xs font-semibold text-[#141413]">Input Language:</span>
-            <div className="inline-flex rounded border border-[#D8D3C8] bg-[#EFECE5] p-0.5" role="group" aria-label="Input language">
-              {(['en', 'mr', 'hi'] as const).map((code) => {
-                const label = code === 'en' ? 'English' : code === 'mr' ? 'Marathi' : 'Hindi';
-                return (
-                  <button
-                    key={code}
-                    type="button"
-                    onClick={() => handleLanguageSwitch(code)}
-                    className={`px-3 py-1 text-xs font-medium rounded-sm transition-subtle ${
-                      language === code
-                        ? 'bg-[#141413] text-[#FFFFFF]'
-                        : 'text-[#44403C] hover:text-[#141413]'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
+            <GlassTabs
+              aria-label="Input language"
+              size="md"
+              value={language}
+              onValueChange={handleLanguageSwitch}
+              highlightClassName="bg-[#FFFFFF] text-[#141413]"
+              className="bg-[#EFECE5]"
+              options={[
+                { value: 'en', label: 'English' },
+                { value: 'mr', label: 'Marathi' },
+                { value: 'hi', label: 'Hindi' },
+              ]}
+            />
           </div>
 
           <div className="flex items-center gap-2">
@@ -342,13 +343,19 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
           <span className="text-xs text-[#44403C]">
             Next step: Inspect masked PII tokens, confirm extracted fields, and preview Org Routing.
           </span>
-          <button
-            type="submit"
+          <GlassActionButton
+            size="lg"
+            material="tinted"
+            className="bg-[#C23B22] text-[#FFFFFF]"
+            pendingLabel="Compiling..."
+            successLabel="Compiled"
+            errorLabel="Check Input"
             disabled={submitting}
-            className="rounded bg-[#C23B22] px-6 py-2.5 text-sm font-semibold text-[#FFFFFF] hover:bg-[#A6311B] transition-subtle disabled:opacity-50"
+            onAction={compileCaseAction}
+            sweep={{ from: 'center', colors: ['#7F1D1D', '#C23B22', '#E06D53', '#FCEAE6'] }}
           >
-            {submitting ? 'Compiling Record...' : 'Compile Case Record'}
-          </button>
+            Compile Case Record
+          </GlassActionButton>
         </div>
       </form>
     </main>

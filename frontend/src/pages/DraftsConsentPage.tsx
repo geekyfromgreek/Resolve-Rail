@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Lock } from 'lucide-react';
+import { GlassSlideToConfirm, GlassTabs } from '@/components/liquid-glass';
 import { StepProgress } from '../components/StepProgress';
 import { api } from '../lib/api';
 import { humanCategoryLabel, humanFieldLabel } from '../lib/labels';
@@ -109,6 +110,7 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
       navigate(`/cases/${caseData.id}/track`);
     } catch (err: any) {
       setError(err.message);
+      throw err;
     } finally {
       setBusy(false);
     }
@@ -353,27 +355,19 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
 
         {/* Mobile Segmented Organization Switcher (< 768px) */}
         <div className="md:hidden space-y-4">
-          <div className="flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Organization Drafts">
-            {caseData.drafts.map((d) => {
-              const active = d.org_slug === mobileOrgSlug;
-              const orgName = caseData.org_plan.find((p) => p.org_slug === d.org_slug)?.org_name || d.org_slug;
-              return (
-                <button
-                  key={d.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setMobileOrgSlug(d.org_slug)}
-                  className={`shrink-0 rounded border px-3 py-2 text-xs font-medium transition-subtle ${
-                    active
-                      ? 'border-[#C23B22] bg-[#FFFFFF] text-[#C23B22]'
-                      : 'border-[#E5E2DC] bg-[#F8F7F4] text-[#57534E]'
-                  }`}
-                >
-                  {orgName.replace(' (Demo)', '')}
-                </button>
-              );
-            })}
+          <div className="overflow-x-auto pb-1">
+            <GlassTabs
+              aria-label="Organization Drafts"
+              size="md"
+              value={mobileOrgSlug}
+              onValueChange={setMobileOrgSlug}
+              highlightClassName="bg-[#FFFFFF] text-[#C23B22]"
+              className="bg-[#EFECE5]"
+              options={caseData.drafts.map((d) => ({
+                value: d.org_slug,
+                label: (caseData.org_plan.find((p) => p.org_slug === d.org_slug)?.org_name || d.org_slug).replace(' (Demo)', ''),
+              }))}
+            />
           </div>
           {caseData.drafts.filter((d) => d.org_slug === mobileOrgSlug).map(renderDraftCard)}
         </div>
@@ -384,8 +378,8 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
         </div>
 
         {/* Desktop Consent Footer */}
-        <section className="hidden md:flex items-center justify-between gap-4 rounded border border-[#141413] bg-[#141413] p-5 text-[#F8F7F4]">
-          <label className="flex items-start gap-2.5 text-xs text-[#F8F7F4] cursor-pointer max-w-2xl">
+        <section className="hidden md:flex items-center justify-between gap-6 rounded-md border-2 border-[#141413] bg-[#FFFFFF] p-5 text-[#141413]">
+          <label className="flex items-start gap-2.5 text-xs text-[#141413] cursor-pointer max-w-xl">
             <input
               type="checkbox"
               checked={relayPermitted}
@@ -393,39 +387,52 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
               className="mt-0.5 accent-[#C23B22]"
             />
             <span>
-              <strong className="text-[#FFFFFF]">Allow cross-org reference &amp; clarification relay:</strong> Permit ResolveRail to inject Wave 1 ticket reference IDs into dependent Wave 2/3 payloads and relay my unified answers to requesting organizations.
+              <strong className="text-[#141413]">Allow cross-org reference &amp; clarification relay:</strong> Permit ResolveRail to inject Wave 1 ticket reference IDs into dependent Wave 2/3 payloads and relay my unified answers to requesting organizations.
             </span>
           </label>
-          <button
-            type="button"
-            disabled={!canApprove}
-            onClick={handleDispatch}
-            className="shrink-0 rounded bg-[#C23B22] px-6 py-2.5 text-sm font-semibold text-[#FFFFFF] hover:bg-[#A6311B] transition-subtle disabled:opacity-50"
-          >
-            {busy ? 'Dispatching Waves...' : `Approve & Dispatch (${includedDrafts.length})`}
-          </button>
+          <div className="w-80 shrink-0 space-y-1">
+            <GlassSlideToConfirm
+              size="md"
+              fillClassName="bg-[#C23B22] text-[#FFFFFF]"
+              pendingLabel="Dispatching Waves..."
+              successLabel="Dispatched"
+              errorLabel="Blocked, slide to retry"
+              disabled={!canApprove}
+              onConfirm={handleDispatch}
+            >
+              {`Slide to Approve & Dispatch (${includedDrafts.length})`}
+            </GlassSlideToConfirm>
+            <p className="text-center font-mono-code text-[10px] text-[#57534E]">
+              Drag right or press End to authorize
+            </p>
+          </div>
         </section>
 
         {/* Mobile Sticky Bottom Approval Bar */}
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[#2A2926] bg-[#141413] text-[#FFFFFF] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] md:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-[#141413] bg-[#FFFFFF] text-[#141413] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] md:hidden">
           <div className="flex items-center justify-between gap-3">
-            <label className="flex items-center gap-2 text-xs text-[#F8F7F4]">
+            <label className="flex items-center gap-1.5 text-xs font-medium text-[#141413] shrink-0">
               <input
                 type="checkbox"
                 checked={relayPermitted}
                 onChange={(e) => setRelayPermitted(e.target.checked)}
                 className="accent-[#C23B22]"
               />
-              <span>Relay refs</span>
+              <span>Relay</span>
             </label>
-            <button
-              type="button"
-              disabled={!canApprove}
-              onClick={handleDispatch}
-              className="flex-1 rounded bg-[#C23B22] px-4 py-2.5 text-sm font-semibold text-[#FFFFFF] disabled:opacity-50"
-            >
-              {busy ? 'Dispatching...' : `Approve & Dispatch (${includedDrafts.length})`}
-            </button>
+            <div className="flex-1 min-w-0">
+              <GlassSlideToConfirm
+                size="sm"
+                fillClassName="bg-[#C23B22] text-[#FFFFFF]"
+                pendingLabel="Dispatching..."
+                successLabel="Dispatched"
+                errorLabel="Slide to retry"
+                disabled={!canApprove}
+                onConfirm={handleDispatch}
+              >
+                {`Slide to Dispatch (${includedDrafts.length})`}
+              </GlassSlideToConfirm>
+            </div>
           </div>
         </div>
       </main>

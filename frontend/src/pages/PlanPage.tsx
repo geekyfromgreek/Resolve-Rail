@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { GlassActionButton, GlassButton } from '@/components/liquid-glass';
 import { StepProgress } from '../components/StepProgress';
 import { api } from '../lib/api';
 import { humanCategoryLabel, humanFieldLabel, humanIssueLabel } from '../lib/labels';
@@ -51,6 +52,7 @@ export function PlanPage({ onCaseActive }: { onCaseActive: (id: string) => void 
       navigate(`/cases/${id}/drafts`);
     } catch (err: any) {
       setError(err.message);
+      throw err;
     } finally {
       setBusy(false);
     }
@@ -236,14 +238,14 @@ export function PlanPage({ onCaseActive }: { onCaseActive: (id: string) => void 
             </div>
 
             <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E2DC]">
-              <button
-                type="button"
+              <GlassButton
+                size="md"
+                material="clear"
                 disabled={busy}
                 onClick={handleConfirmAndRoute}
-                className="rounded border border-[#141413] bg-[#FFFFFF] px-4 py-2 text-xs font-medium text-[#141413] hover:bg-[#F2EFE9] disabled:opacity-50"
               >
                 {busy ? 'Routing...' : 'Re-Run Org Router'}
-              </button>
+              </GlassButton>
               <span className="text-xs text-[#57534E]">
                 Router reads declarative profiles from protocol/orgs/
               </span>
@@ -312,14 +314,18 @@ export function PlanPage({ onCaseActive }: { onCaseActive: (id: string) => void 
               </div>
             )}
 
-            <button
-              type="button"
+            <GlassActionButton
+              size="lg"
+              material="tinted"
+              className="w-full bg-[#C23B22] text-[#FFFFFF]"
+              pendingLabel="Composing Schemas..."
+              successLabel="Drafts Ready"
+              errorLabel="Retry Compose"
               disabled={busy}
-              onClick={handleComposeAndProceed}
-              className="w-full rounded bg-[#C23B22] px-4 py-2.5 text-sm font-medium text-[#FFFFFF] hover:bg-[#A6311B] transition-subtle disabled:opacity-50"
+              onAction={handleComposeAndProceed}
             >
-              {busy ? 'Composing Schemas...' : 'Confirm & Compose Per-Org Drafts'}
-            </button>
+              Confirm &amp; Compose Per-Org Drafts
+            </GlassActionButton>
           </section>
         </div>
       </main>
