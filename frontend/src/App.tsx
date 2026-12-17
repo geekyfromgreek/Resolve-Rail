@@ -17,20 +17,30 @@ export function App() {
 
   return (
     <HashRouter>
-      <div className="min-h-screen bg-[#F8F7F4] text-[#141413]">
+      <div className="min-h-screen flex flex-col bg-[#F8F7F4] text-[#141413]">
         <TopBar activeCaseId={activeCaseId} />
-        <Routes>
-          <Route path="/" element={<StartPage onCaseActive={setActiveCaseId} />} />
-          <Route path="/cases/:id/plan" element={<PlanPage onCaseActive={setActiveCaseId} />} />
-          <Route path="/cases/:id/drafts" element={<DraftsConsentPage onCaseActive={setActiveCaseId} />} />
-          <Route path="/cases/:id/track" element={<TrackerPage onCaseActive={setActiveCaseId} />} />
-          <Route path="/cases/:id/resolved" element={<ResolvedPage onCaseActive={setActiveCaseId} />} />
-          <Route path="/sandbox/:org" element={<SandboxConsolePage activeCaseId={activeCaseId} />} />
-          <Route path="/logs/outbound" element={<OutboundLogPage />} />
-          <Route path="/receiver/:token" element={<SecureReceiverPage />} />
-          <Route path="/profiles" element={<OrgProfilesPage />} />
-          <Route path="/telemetry" element={<TelemetryPage />} />
-        </Routes>
+        <div className="flex-1">
+          <Routes>
+            <Route path="/" element={<StartPage onCaseActive={setActiveCaseId} />} />
+            <Route path="/cases/:id/plan" element={<PlanPage onCaseActive={setActiveCaseId} />} />
+            <Route path="/cases/:id/drafts" element={<DraftsConsentPage onCaseActive={setActiveCaseId} />} />
+            <Route path="/cases/:id/track" element={<TrackerPage onCaseActive={setActiveCaseId} />} />
+            <Route path="/cases/:id/resolved" element={<ResolvedPage onCaseActive={setActiveCaseId} />} />
+            <Route path="/sandbox/:org" element={<SandboxConsolePage activeCaseId={activeCaseId} />} />
+            <Route path="/logs/outbound" element={<OutboundLogPage />} />
+            <Route path="/receiver/:token" element={<SecureReceiverPage />} />
+            <Route path="/profiles" element={<OrgProfilesPage />} />
+            <Route path="/telemetry" element={<TelemetryPage />} />
+          </Routes>
+        </div>
+        <footer className="border-t border-[#E5E2DC] bg-[#FFFFFF] mt-12">
+          <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[#57534E]">
+            <span>ResolveRail Prototype: Cross-Organization Resolution Middleware (PS-05)</span>
+            <span className="font-mono-code text-[11px]">
+              Fictional Sandbox Organizations Only | Zero Stored Credentials
+            </span>
+          </div>
+        </footer>
       </div>
     </HashRouter>
   );

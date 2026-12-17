@@ -169,6 +169,19 @@ export function TrackerPage({ onCaseActive }: { onCaseActive: (id: string) => vo
           </div>
         )}
 
+        {/* Calm Operational Guide for Presenters & First-Time Users */}
+        {openQuestions.length === 0 && draftEscalations.length === 0 && caseData.tickets.length > 0 && (
+          <div className="rounded-md border border-[#D8D3C8] bg-[#FFFFFF] px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+            <span className="text-[#44403C]">
+              <strong className="text-[#141413]">Live Sandbox Loop:</strong> Open an organization console (for example{' '}
+              <Link to={`/sandbox/${caseData.tickets[0].org_slug}`} className="font-semibold text-[#C23B22] underline">
+                {caseData.tickets[0].org_name.replace(' (Demo)', '')}
+              </Link>
+              ) to simulate a status change or &quot;Request Info&quot; question, or click <strong>Fast-Forward SLA</strong> to draft an escalation.
+            </span>
+          </div>
+        )}
+
         {/* Unified Needs-Info Inbox */}
         {openQuestions.length > 0 && (
           <section aria-label="Needs Info Inbox" className="rounded border border-[#C23B22] bg-[#FFFFFF] p-4 sm:p-5 space-y-3">
@@ -191,8 +204,20 @@ export function TrackerPage({ onCaseActive }: { onCaseActive: (id: string) => vo
                     placeholder="Type your confirmation or clarification once..."
                     value={answers[q.id] || ''}
                     onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))}
-                    className="flex-1 rounded border border-[#E5E2DC] bg-[#FFFFFF] px-3 py-1.5 text-xs text-[#141413]"
+                    className="flex-1 rounded border border-[#D8D3C8] bg-[#FFFFFF] px-3 py-1.5 text-xs text-[#141413]"
                   />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setAnswers((a) => ({
+                        ...a,
+                        [q.id]: 'Confirmed: this was an unauthorized collect request from my primary registered device.',
+                      }))
+                    }
+                    className="rounded border border-[#D8D3C8] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#141413] hover:bg-[#EFECE5]"
+                  >
+                    Fill Sample Reply
+                  </button>
                   <button
                     type="button"
                     disabled={busy}

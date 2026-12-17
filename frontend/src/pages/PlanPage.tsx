@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { StepProgress } from '../components/StepProgress';
 import { api } from '../lib/api';
+import { humanCategoryLabel, humanFieldLabel, humanIssueLabel } from '../lib/labels';
 import type { CanonicalRecord, CaseDetail } from '../types';
 
 export function PlanPage({ onCaseActive }: { onCaseActive: (id: string) => void }) {
@@ -78,34 +79,40 @@ export function PlanPage({ onCaseActive }: { onCaseActive: (id: string) => void 
     <>
       <StepProgress caseId={caseData.id} currentStep="plan" status={caseData.status} />
       <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6 space-y-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b border-[#E5E2DC] pb-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b border-[#D8D3C8] pb-5">
           <div>
             <p className="font-mono-code text-[11px] uppercase tracking-wider text-[#57534E]">
-              Stage 2 & 3: Local PII Boundary, Fact Confirmation, and Org Router
+              Step 2 of 4: Review Privacy Masking &amp; Organization Routing
             </p>
             <h1 className="font-serif-title mt-1 text-2xl sm:text-3xl font-medium text-[#141413]">
-              Confirm Extracted Facts & Dispatch Plan
+              Confirm Extracted Facts &amp; Dispatch Plan
             </h1>
+            <p className="mt-1 text-sm text-[#57534E]">
+              Verify the key details pulled from your message and see which organizations will act in order.
+            </p>
           </div>
-          <span className="font-mono-code text-xs text-[#57534E] border border-[#E5E2DC] bg-[#FFFFFF] px-2.5 py-1 rounded self-start sm:self-auto">
-            Extractor: {caseData.ai_mode === 'cached_fixture' ? 'Cached Structured Output' : caseData.ai_mode}
+          <span className="font-mono-code text-xs text-[#57534E] border border-[#D8D3C8] bg-[#FFFFFF] px-2.5 py-1 rounded self-start sm:self-auto">
+            Extractor: {caseData.ai_mode === 'cached_fixture' ? 'Offline Structured Output' : caseData.ai_mode}
           </span>
         </div>
 
         {/* Local PII Masking Preview */}
-        <section className="rounded border border-[#D8D3C8] border-t-2 border-t-[#141413] bg-[#FFFFFF] p-4 sm:p-5">
+        <section className="rounded-md border border-[#D8D3C8] border-t-2 border-t-[#141413] bg-[#FFFFFF] p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <h2 className="text-sm font-semibold text-[#141413]">Local PII Masking Boundary</h2>
-            <span className="font-mono-code text-xs font-medium text-[#166534] bg-[#EAF4EE] px-2 py-0.5 rounded">
-              {caseData.pii_report.length} sensitive token(s) redacted locally
+            <div>
+              <h2 className="text-sm font-semibold text-[#141413]">Sensitive Details Masked Locally</h2>
+              <p className="text-xs text-[#57534E]">These personal identifiers were stripped before the text was structured.</p>
+            </div>
+            <span className="font-mono-code text-xs font-medium text-[#166534] bg-[#EAF4EE] px-2.5 py-1 rounded">
+              {caseData.pii_report.length} personal detail(s) protected
             </span>
           </div>
           {caseData.pii_report.length > 0 ? (
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4 mb-4">
               {caseData.pii_report.map((item, idx) => (
-                <div key={idx} className="rounded border border-[#E6B8AF] bg-[#FDF2F0] p-2.5 text-xs">
-                  <div className="font-mono-code text-[11px] uppercase text-[#57534E]">{item.field}</div>
-                  <div className="mt-1 font-mono-code text-[#141413]">
+                <div key={idx} className="rounded border border-[#E6B8AF] bg-[#FDF2F0] p-3 text-xs">
+                  <div className="font-semibold text-[#141413]">{humanCategoryLabel(item.field)}</div>
+                  <div className="mt-1 font-mono-code text-[11px] text-[#141413]">
                     {item.redacted_source} -&gt; <span className="font-semibold text-[#C23B22]">{item.masked_token}</span>
                   </div>
                   <div className="mt-1 text-[11px] text-[#57534E]">{item.rule_applied}</div>
@@ -147,11 +154,11 @@ export function PlanPage({ onCaseActive }: { onCaseActive: (id: string) => void 
                   onChange={(e) => setCanonical({ ...canonical, issue_type: e.target.value })}
                   className="w-full rounded border border-[#E5E2DC] bg-[#F8F7F4] px-2.5 py-1.5 text-xs font-mono-code text-[#141413]"
                 >
-                  <option value="scam_transfer">scam_transfer</option>
-                  <option value="upi_debited_not_credited">upi_debited_not_credited</option>
-                  <option value="cashless_claim_hold">cashless_claim_hold</option>
-                  <option value="damaged_parcel">damaged_parcel</option>
-                  <option value="billing_dispute">billing_dispute</option>
+                  <option value="scam_transfer">{humanIssueLabel('scam_transfer')}</option>
+                  <option value="upi_debited_not_credited">{humanIssueLabel('upi_debited_not_credited')}</option>
+                  <option value="cashless_claim_hold">{humanIssueLabel('cashless_claim_hold')}</option>
+                  <option value="damaged_parcel">{humanIssueLabel('damaged_parcel')}</option>
+                  <option value="billing_dispute">{humanIssueLabel('billing_dispute')}</option>
                 </select>
               </div>
 
@@ -207,13 +214,13 @@ export function PlanPage({ onCaseActive }: { onCaseActive: (id: string) => void 
               </div>
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {Object.entries(canonical.identifiers).map(([k, v]) => (
-                  <div key={k} className="rounded border border-[#E5E2DC] bg-[#F8F7F4] p-2">
+                  <div key={k} className="rounded border border-[#E5E2DC] bg-[#F8F7F4] p-2.5">
                     <div className="flex items-center justify-between mb-1">
-                      <label htmlFor={`id-${k}`} className="font-mono-code text-[11px] text-[#57534E]">
-                        {k}
+                      <label htmlFor={`id-${k}`} className="text-xs font-medium text-[#141413]">
+                        {humanFieldLabel(k)}
                       </label>
                       <span className="font-mono-code text-[10px] text-[#57534E]">
-                        {caseData.field_provenance[`identifiers.${k}`] === 'deterministic_regex' ? 'Regex' : 'AI-derived'}
+                        {caseData.field_provenance[`identifiers.${k}`] === 'deterministic_regex' ? 'Exact Match' : 'AI-derived'}
                       </span>
                     </div>
                     <input
@@ -221,7 +228,7 @@ export function PlanPage({ onCaseActive }: { onCaseActive: (id: string) => void 
                       type="text"
                       value={String(v)}
                       onChange={(e) => updateIdentifier(k, e.target.value)}
-                      className="w-full rounded border border-[#E5E2DC] bg-[#FFFFFF] px-2 py-1 font-mono-code text-xs text-[#141413] tabular-nums"
+                      className="w-full rounded border border-[#D8D3C8] bg-[#FFFFFF] px-2.5 py-1.5 font-mono-code text-xs text-[#141413] tabular-nums"
                     />
                   </div>
                 ))}
@@ -261,19 +268,23 @@ export function PlanPage({ onCaseActive }: { onCaseActive: (id: string) => void 
                 <div className="space-y-3">
                   {waves.map((wave) => (
                     <div key={wave} className="space-y-2">
-                      <div className="font-mono-code text-[11px] uppercase tracking-wider text-[#57534E]">
-                        Wave {wave} ({wave === 1 ? 'Parallel Dispatch' : 'Reference-Dependent'})
+                      <div className="flex items-center justify-between">
+                        <span className={`font-mono-code text-[11px] uppercase tracking-wider px-2 py-0.5 rounded ${
+                          wave === 1 ? 'bg-[#141413] text-[#FFFFFF]' : wave === 2 ? 'bg-[#1E3A5F] text-[#FFFFFF]' : 'bg-[#C23B22] text-[#FFFFFF]'
+                        }`}>
+                          Wave {wave}: {wave === 1 ? 'Files Immediately' : 'Waits for Parent Ref'}
+                        </span>
                       </div>
                       {caseData.org_plan
                         .filter((p) => p.wave === wave)
                         .map((org) => (
-                          <div key={org.org_slug} className="rounded border border-[#E5E2DC] bg-[#F8F7F4] p-3">
+                          <div key={org.org_slug} className="rounded border border-[#D8D3C8] bg-[#F8F7F4] p-3">
                             <div className="flex items-start justify-between gap-2">
                               <div>
                                 <div className="text-sm font-semibold text-[#141413]">{org.org_name}</div>
                                 <div className="font-mono-code text-[11px] text-[#57534E]">{org.ticket_type}</div>
                               </div>
-                              <span className="font-mono-code text-[11px] text-[#57534E] tabular-nums shrink-0">
+                              <span className="font-mono-code text-[11px] text-[#44403C] tabular-nums shrink-0">
                                 SLA {org.sla.first_response_hours}h / {org.sla.resolution_hours}h
                               </span>
                             </div>
@@ -283,8 +294,8 @@ export function PlanPage({ onCaseActive }: { onCaseActive: (id: string) => void 
                               ))}
                             </ul>
                             {org.depends_on.length > 0 && (
-                              <div className="mt-2 rounded border border-[#E5E2DC] bg-[#FFFFFF] px-2.5 py-1.5 font-mono-code text-[11px] text-[#1E3A5F]">
-                                Waits for: {org.depends_on.map((d) => `${d.org} -> ${d.as}`).join(', ')}
+                              <div className="mt-2 rounded border border-[#D8D3C8] bg-[#FFFFFF] px-2.5 py-1.5 text-[11px] text-[#1E3A5F]">
+                                Automatically receives ticket ID from: <span className="font-mono-code font-semibold">{org.depends_on.map((d) => d.org).join(', ')}</span>
                               </div>
                             )}
                           </div>

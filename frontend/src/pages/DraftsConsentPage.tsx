@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Lock } from 'lucide-react';
 import { StepProgress } from '../components/StepProgress';
 import { api } from '../lib/api';
+import { humanCategoryLabel, humanFieldLabel } from '../lib/labels';
 import type { CaseDetail, TicketDraft } from '../types';
 
 export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string) => void }) {
@@ -194,23 +195,31 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
           )}
 
           {draft.depends_on.length > 0 && (
-            <div className="rounded border border-[#E5E2DC] bg-[#F8F7F4] px-2.5 py-1.5 font-mono-code text-[11px] text-[#1E3A5F]">
-              Auto-injects at dispatch: {draft.depends_on.map((d) => `${d.as} <- ${d.org}`).join(', ')}
+            <div className="rounded border border-[#D8D3C8] bg-[#EEF2F6] px-3 py-2 text-xs text-[#1E3A5F]">
+              <span className="font-semibold">Auto-Linked Reference:</span> Will receive{' '}
+              <span className="font-mono-code">{draft.depends_on.map((d) => `${d.as} from ${d.org}`).join(', ')}</span> at dispatch.
             </div>
           )}
+
+          {/* Human-Readable Disclosure Summary */}
+          <div className="rounded border border-[#E5E2DC] bg-[#F8F7F4] px-3 py-2 text-xs text-[#44403C]">
+            <span className="font-semibold text-[#141413]">Data boundary:</span>{' '}
+            {draft.allowed_evidence.length} file(s) shared,{' '}
+            <span className="font-semibold text-[#9A2B17]">{draft.withheld_evidence.length} blocked by policy</span>.
+          </div>
 
           {/* Inline Editable Payload Fields */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-[#57534E]">
-                Tailored Payload Fields
+                Ticket Fields Sent to {orgInfo?.org_name?.replace(' (Demo)', '') || draft.org_slug}
               </span>
               <button
                 type="button"
                 onClick={() => setRawOpenMap((m) => ({ ...m, [draft.id]: !showRaw }))}
                 className="font-mono-code text-[11px] text-[#57534E] underline hover:text-[#141413]"
               >
-                {showRaw ? 'Hide Raw JSON' : 'Inspect JSON'}
+                {showRaw ? 'Form View' : 'Inspect JSON'}
               </button>
             </div>
 
@@ -219,14 +228,17 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
                 {JSON.stringify(draft.payload, null, 2)}
               </pre>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 {Object.entries(draft.payload).map(([k, v]) => {
                   const valStr = localFields[draft.id]?.[k] ?? String(v ?? '');
                   return (
                     <div key={k}>
-                      <label htmlFor={`${draft.id}-${k}`} className="block font-mono-code text-[11px] text-[#57534E] mb-0.5">
-                        {k}
-                      </label>
+                      <div className="flex items-baseline justify-between gap-2 mb-0.5">
+                        <label htmlFor={`${draft.id}-${k}`} className="text-xs font-medium text-[#141413]">
+                          {humanFieldLabel(k)}
+                        </label>
+                        <span className="font-mono-code text-[10px] text-[#78716C]">{k}</span>
+                      </div>
                       <input
                         id={`${draft.id}-${k}`}
                         type="text"
@@ -239,7 +251,7 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
                           }));
                         }}
                         onBlur={(e) => commitFieldEdit(draft, k, e.target.value)}
-                        className="w-full rounded border border-[#E5E2DC] bg-[#F8F7F4] px-2.5 py-1.5 font-mono-code text-xs text-[#141413] tabular-nums focus:border-[#141413] focus:bg-[#FFFFFF] focus:outline-none"
+                        className="w-full rounded border border-[#D8D3C8] bg-[#FAF9F6] px-2.5 py-1.5 font-mono-code text-xs text-[#141413] tabular-nums focus:border-[#141413] focus:bg-[#FFFFFF] focus:outline-none"
                       />
                     </div>
                   );
@@ -251,7 +263,7 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
           {/* Selective Disclosure Evidence Controls */}
           <div className="space-y-2 border-t border-[#E5E2DC] pt-3">
             <div className="text-xs font-semibold uppercase tracking-wider text-[#57534E]">
-              Permitted Evidence ({draft.selected_evidence.length}/{draft.allowed_evidence.length})
+              Allowed Attachments ({draft.selected_evidence.length}/{draft.allowed_evidence.length})
             </div>
             {draft.allowed_evidence.length === 0 ? (
               <p className="text-xs text-[#57534E]">No attachments permitted by this org profile.</p>
@@ -262,7 +274,7 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
                   return (
                     <label
                       key={ev.id}
-                      className="flex items-start justify-between gap-2 rounded border border-[#E5E2DC] bg-[#F8F7F4] px-2.5 py-2 text-xs cursor-pointer"
+                      className="flex items-start justify-between gap-2 rounded border border-[#D8D3C8] bg-[#F8F7F4] px-2.5 py-2 text-xs cursor-pointer hover:bg-[#EFECE5]"
                     >
                       <div className="flex items-start gap-2 min-w-0">
                         <input
@@ -272,8 +284,8 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
                           className="mt-0.5 accent-[#C23B22]"
                         />
                         <div className="min-w-0">
-                          <div className="font-mono-code text-[#141413] truncate">{ev.filename}</div>
-                          <div className="text-[11px] text-[#57534E]">{ev.category}</div>
+                          <div className="font-medium text-[#141413]">{humanCategoryLabel(ev.category)}</div>
+                          <div className="font-mono-code text-[11px] text-[#57534E] truncate">{ev.filename}</div>
                         </div>
                       </div>
                     </label>

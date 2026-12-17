@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { StatusPill } from '../components/StatusPill';
 import { api } from '../lib/api';
+import { humanCategoryLabel, humanFieldLabel } from '../lib/labels';
 
 export function SandboxConsolePage({ activeCaseId }: { activeCaseId?: string }) {
   const { org } = useParams<{ org: string }>();
@@ -78,8 +79,8 @@ export function SandboxConsolePage({ activeCaseId }: { activeCaseId?: string }) 
           <h1 className="font-serif-title mt-1 text-2xl sm:text-3xl font-medium text-[#141413]">
             {data.org.name}
           </h1>
-          <p className="mt-1 font-mono-code text-xs text-[#57534E]">
-            Schema: {data.org.ticket_type} | Denied evidence keys ({data.org.evidence_policy.deny.join(', ')}) are never received here.
+          <p className="mt-1 text-xs text-[#57534E]">
+            This organization portal sees only fields permitted by its Org Profile. Blocked items ({data.org.evidence_policy.deny.map(humanCategoryLabel).join(', ')}) never reach this server.
           </p>
         </div>
         {activeCaseId && (
@@ -144,22 +145,27 @@ export function SandboxConsolePage({ activeCaseId }: { activeCaseId?: string }) 
 
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                   <div>
-                    <div className="text-xs font-semibold uppercase tracking-wider text-[#57534E] mb-1.5">
-                      Received Ticket Payload (Schema-Validated)
+                    <div className="text-xs font-semibold uppercase tracking-wider text-[#57534E] mb-2">
+                      Received Ticket Fields (Schema-Validated)
                     </div>
-                    <pre className="overflow-x-auto rounded border border-[#E5E2DC] bg-[#F8F7F4] p-3 font-mono-code text-xs text-[#141413]">
-                      {JSON.stringify(t.payload, null, 2)}
-                    </pre>
+                    <dl className="divide-y divide-[#E5E2DC] rounded border border-[#E5E2DC] bg-[#F8F7F4] text-xs">
+                      {Object.entries(t.payload).map(([k, v]) => (
+                        <div key={k} className="px-3 py-2 flex items-baseline justify-between gap-3">
+                          <dt className="text-[#57534E]">{humanFieldLabel(k)}</dt>
+                          <dd className="font-mono-code font-medium text-[#141413] text-right">{String(v)}</dd>
+                        </div>
+                      ))}
+                    </dl>
                   </div>
                   <div>
-                    <div className="text-xs font-semibold uppercase tracking-wider text-[#57534E] mb-1.5">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-[#57534E] mb-2">
                       Permitted Evidence Received ({t.attached_evidence.length})
                     </div>
                     <ul className="space-y-1.5">
                       {t.attached_evidence.map((ev: any) => (
                         <li key={ev.id} className="rounded border border-[#E5E2DC] bg-[#F8F7F4] px-3 py-2 text-xs">
-                          <span className="font-mono-code font-medium text-[#141413]">{ev.filename}</span>
-                          <span className="ml-2 font-mono-code text-[11px] text-[#57534E]">({ev.category})</span>
+                          <div className="font-medium text-[#141413]">{humanCategoryLabel(ev.category)}</div>
+                          <div className="font-mono-code text-[11px] text-[#57534E]">{ev.filename}</div>
                         </li>
                       ))}
                       {t.attached_evidence.length === 0 && (

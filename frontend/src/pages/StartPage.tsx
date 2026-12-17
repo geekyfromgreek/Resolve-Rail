@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Paperclip, X } from 'lucide-react';
 import { api } from '../lib/api';
+import { humanCategoryLabel } from '../lib/labels';
 import type { ScenarioFixture } from '../types';
 
 export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void }) {
@@ -96,67 +97,86 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-      <div className="mb-7 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end border-b border-[#D8D3C8] pb-6">
-        <div className="lg:col-span-8">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-block bg-[#141413] text-[#F8F7F4] font-mono-code text-[11px] uppercase tracking-wider px-2 py-0.5 rounded-sm">
-              Stage 1 of 5
-            </span>
-            <span className="font-mono-code text-[11px] uppercase tracking-wider text-[#57534E]">
-              Citizen Intake &amp; Local PII Boundary
-            </span>
+      <div className="mb-7 space-y-5 border-b border-[#D8D3C8] pb-6">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-8">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="inline-block bg-[#141413] text-[#F8F7F4] font-mono-code text-[11px] uppercase tracking-wider px-2 py-0.5 rounded-sm">
+                Step 1 of 4
+              </span>
+              <span className="font-mono-code text-[11px] uppercase tracking-wider text-[#57534E]">
+                Citizen Intake &amp; Local Privacy Boundary
+              </span>
+            </div>
+            <h1 className="font-serif-title mt-3 text-4xl sm:text-5xl font-medium tracking-tight text-[#141413]">
+              Tell it once.
+            </h1>
+            <p className="mt-2.5 max-w-2xl text-sm sm:text-base text-[#44403C] leading-relaxed">
+              Explain what happened in your own words. ResolveRail masks sensitive IDs locally, prepares a tailored ticket for each organization, and asks for your approval before anything is sent.
+            </p>
           </div>
-          <h1 className="font-serif-title mt-3 text-4xl sm:text-5xl font-medium tracking-tight text-[#141413]">
-            Tell it once.
-          </h1>
-          <p className="mt-2.5 max-w-2xl text-sm sm:text-base text-[#44403C] leading-relaxed">
-            Describe the dispute in plain language and attach supporting files. Sensitive identity numbers are masked locally before structuring, and nothing leaves this boundary without your review at the Consent Gate.
-          </p>
+          <div className="lg:col-span-4 rounded-md border border-[#141413] bg-[#141413] p-4 text-[#F8F7F4]">
+            <div className="flex items-center justify-between border-b border-[#2F2E2A] pb-2">
+              <span className="font-mono-code text-[11px] uppercase tracking-wider text-[#D6D3CD]">
+                System Mode
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-mono-code text-[11px] text-[#FFFFFF]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#C23B22]" aria-hidden="true" />
+                {useCachedAi ? 'Offline Ready' : 'Live LLM'}
+              </span>
+            </div>
+            <div className="mt-2.5 grid grid-cols-3 gap-2 font-mono-code text-[11px] tabular-nums">
+              <div>
+                <div className="text-[#A8A29E]">Privacy</div>
+                <div className="font-semibold text-[#FFFFFF]">Local Mask</div>
+              </div>
+              <div>
+                <div className="text-[#A8A29E]">Sharing</div>
+                <div className="font-semibold text-[#FFFFFF]">Need-to-Know</div>
+              </div>
+              <div>
+                <div className="text-[#A8A29E]">Audit</div>
+                <div className="font-semibold text-[#FFFFFF]">SHA-256</div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div className="lg:col-span-4 rounded border border-[#141413] bg-[#141413] p-4 text-[#F8F7F4]">
-          <div className="flex items-center justify-between border-b border-[#2F2E2A] pb-2">
-            <span className="font-mono-code text-[11px] uppercase tracking-wider text-[#D6D3CD]">
-              Runtime Posture
-            </span>
-            <span className="inline-flex items-center gap-1.5 font-mono-code text-[11px] text-[#FFFFFF]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#C23B22]" aria-hidden="true" />
-              {useCachedAi ? 'Offline Cached' : 'Live LLM'}
-            </span>
+
+        {/* Plain-English 3-Step Flow Bar */}
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 rounded-md border border-[#D8D3C8] bg-[#FFFFFF] p-3 text-xs">
+          <div className="flex items-baseline gap-2 sm:border-r sm:border-[#E5E2DC] sm:pr-3">
+            <span className="font-mono-code font-semibold text-[#C23B22]">01</span>
+            <span className="text-[#44403C]"><strong className="text-[#141413]">Describe once:</strong> Aadhaar, PAN, and account numbers are masked on your device.</span>
           </div>
-          <div className="mt-2.5 grid grid-cols-3 gap-2 font-mono-code text-[11px] tabular-nums">
-            <div>
-              <div className="text-[#A8A29E]">Schema Gate</div>
-              <div className="font-semibold text-[#FFFFFF]">Strict 2-Phase</div>
-            </div>
-            <div>
-              <div className="text-[#A8A29E]">Disclosure</div>
-              <div className="font-semibold text-[#FFFFFF]">Default Deny</div>
-            </div>
-            <div>
-              <div className="text-[#A8A29E]">Audit</div>
-              <div className="font-semibold text-[#FFFFFF]">SHA-256</div>
-            </div>
+          <div className="flex items-baseline gap-2 sm:border-r sm:border-[#E5E2DC] sm:px-3">
+            <span className="font-mono-code font-semibold text-[#1E3A5F]">02</span>
+            <span className="text-[#44403C]"><strong className="text-[#141413]">Review per org:</strong> See exactly which fields and files each organization receives.</span>
+          </div>
+          <div className="flex items-baseline gap-2 sm:pl-3">
+            <span className="font-mono-code font-semibold text-[#141413]">03</span>
+            <span className="text-[#44403C]"><strong className="text-[#141413]">Approve &amp; track:</strong> Ticket references pass automatically between organizations.</span>
           </div>
         </div>
       </div>
 
       {/* Scenario Loader Strip */}
       <section aria-label="Demo Scenarios" className="mb-6">
-        <div className="mb-2.5 flex items-center justify-between">
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-semibold uppercase tracking-wider text-[#141413]">
-            Load Reference Scenario
+            Choose a Sample Dispute (or Write Your Own Below)
           </span>
-          <span className="text-xs text-[#57534E]">All scenarios run offline with fictional sandbox orgs</span>
+          <span className="text-xs text-[#57534E]">Click any card to prefill text and sample evidence</span>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {scenarios.map((sc) => {
             const active = selectedScenarioId === sc.id;
+            const orgCountBadge = sc.pack_id === 'parcel_courier' ? '2 Orgs' : '3 Orgs';
             return (
               <button
                 key={sc.id}
                 type="button"
                 onClick={() => applyScenario(sc)}
-                className={`text-left rounded border p-4 transition-subtle ${
+                className={`text-left rounded-md border p-4 transition-subtle ${
                   active
                     ? 'border-[#C23B22] border-l-4 border-l-[#C23B22] bg-[#FFFFFF]'
                     : 'border-[#D8D3C8] bg-[#FFFFFF] hover:border-[#141413]'
@@ -164,7 +184,9 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className={`text-xs font-semibold ${active ? 'text-[#C23B22]' : 'text-[#141413]'}`}>{sc.title}</span>
-                  {active && <span className="h-2 w-2 rounded-full bg-[#C23B22] shrink-0" aria-hidden="true" />}
+                  <span className="font-mono-code text-[10px] rounded bg-[#EFECE5] px-1.5 py-0.5 text-[#44403C] shrink-0">
+                    {orgCountBadge}
+                  </span>
                 </div>
                 <p className="mt-1.5 text-xs text-[#57534E] leading-snug">{sc.subtitle}</p>
               </button>
@@ -273,8 +295,8 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
                   <li key={`${att.filename}-${i}`} className="flex items-center justify-between gap-2 text-xs">
                     <div className="flex flex-wrap items-center gap-2 min-w-0">
                       <span className="font-mono-code font-medium text-[#141413] truncate">{att.filename}</span>
-                      <span className="rounded bg-[#FFFFFF] border border-[#D8D3C8] px-1.5 py-0.5 font-mono-code text-[11px] text-[#44403C]">
-                        {att.category}
+                      <span className="rounded bg-[#FFFFFF] border border-[#D8D3C8] px-2 py-0.5 text-[11px] font-medium text-[#44403C]">
+                        {humanCategoryLabel(att.category)}
                       </span>
                     </div>
                     <button
