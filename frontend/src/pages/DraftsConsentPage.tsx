@@ -360,10 +360,7 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
       <StepProgress caseId={caseData.id} currentStep="drafts" status={caseData.status} />
       <main className="mx-auto max-w-7xl px-4 py-7 pb-28 sm:px-6 lg:pb-10 space-y-6">
         <div className="border-b border-[#E5E2DC] pb-5">
-          <p className="font-mono-code text-[11px] uppercase tracking-wider text-[#57534E]">
-            Stage 4 & 5: Selective Disclosure & Consent Gate
-          </p>
-          <h1 className="font-serif-title mt-1 text-2xl sm:text-3xl font-medium text-[#141413]">
+          <h1 className="font-serif-title text-2xl sm:text-3xl font-medium text-[#141413]">
             Review Drafts Before Sending
           </h1>
           <p className="mt-1.5 max-w-3xl text-sm text-[#57534E]">

@@ -112,14 +112,9 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
       <div className="mb-7 space-y-5 border-b border-[#D8D3C8] pb-6 animate-rise">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-8">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-block bg-[#141413] text-[#F8F7F4] font-mono-code text-[11px] uppercase tracking-wider px-2 py-0.5 rounded-sm">
-                Step 1 of 4
-              </span>
-              <span className="font-mono-code text-[11px] uppercase tracking-wider text-[#57534E]">
-                Citizen Intake &amp; Local Privacy Boundary
-              </span>
-            </div>
+            <span className="inline-block bg-[#141413] text-[#F8F7F4] text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+              Step 1 of 4
+            </span>
             <h1 className="font-serif-title mt-3 text-4xl sm:text-5xl font-medium tracking-tight text-[#141413]">
               Tell it once.
             </h1>
@@ -134,15 +129,15 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
               optics={{ borderColor: '#ffffff', borderAlpha: 0.25 }}
             >
               <div className="flex items-center justify-between border-b border-white/15 pb-2">
-                <span className="font-mono-code text-[11px] uppercase tracking-wider text-[#D6D3CD]">
-                  System Mode
+                <span className="text-xs font-semibold text-[#D6D3CD]">
+                  Privacy &amp; Dispatch Status
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-mono-code text-[11px] text-[#FFFFFF]">
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#FFFFFF]">
                   <span className="h-2 w-2 rounded-full bg-[#C23B22] animate-dot-pulse" aria-hidden="true" />
                   {useCachedAi ? 'Offline Ready' : 'Live LLM'}
                 </span>
               </div>
-              <div className="mt-3 grid grid-cols-3 gap-2 font-mono-code text-[11px] tabular-nums">
+              <div className="mt-3 grid grid-cols-3 gap-2 text-xs tabular-nums">
                 <div>
                   <div className="text-[#A8A29E]">Privacy</div>
                   <div className="font-semibold text-[#FFFFFF]">Local Mask</div>

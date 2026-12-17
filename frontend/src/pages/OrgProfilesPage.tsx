@@ -106,10 +106,7 @@ export function OrgProfilesPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6 space-y-6">
       <div className="border-b border-[#E5E2DC] pb-5">
-        <p className="font-mono-code text-[11px] uppercase tracking-wider text-[#57534E]">
-          Horizontal Scalability: Declarative JSON Org Profiles &amp; Meta-Schema Guard
-        </p>
-        <h1 className="font-serif-title mt-1 text-2xl sm:text-3xl font-medium text-[#141413]">
+        <h1 className="font-serif-title text-2xl sm:text-3xl font-medium text-[#141413]">
           Org Profiles &amp; 20-Second Hot-Swap
         </h1>
         <p className="mt-1.5 max-w-3xl text-sm text-[#57534E]">

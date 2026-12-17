@@ -31,10 +31,7 @@ export function TelemetryPage() {
     <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6 space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b border-[#E5E2DC] pb-5">
         <div>
-          <p className="font-mono-code text-[11px] uppercase tracking-wider text-[#57534E]">
-            B2B2C Intelligence Layer: Zero Personal Data Exposed
-          </p>
-          <h1 className="font-serif-title mt-1 text-2xl sm:text-3xl font-medium text-[#141413]">
+          <h1 className="font-serif-title text-2xl sm:text-3xl font-medium text-[#141413]">
             DPDP-Safe Aggregated SLA Telemetry
           </h1>
           <p className="mt-1.5 max-w-3xl text-sm text-[#57534E]">

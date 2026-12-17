@@ -9,11 +9,9 @@ export function InsightsPage() {
   return (
     <div className="space-y-2">
       <div className="mx-auto max-w-6xl px-4 pt-5 sm:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <span className="inline-block rounded bg-[#141413] px-2 py-0.5 font-mono-code text-[10px] font-medium uppercase tracking-wider text-[#F8F7F4]">
-            Governance &amp; Extensibility
-          </span>
-        </div>
+        <span className="text-xs font-medium text-[#57534E]">
+          Privacy Analytics &amp; Org Profiles
+        </span>
         <GlassTabs
           aria-label="Insights Category"
           size="md"

@@ -59,8 +59,8 @@ export function SecureReceiverPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 space-y-6">
       <div className="border-b border-[#E5E2DC] pb-4">
-        <p className="font-mono-code text-[11px] uppercase tracking-wider text-[#57534E]">
-          Zero-Install Secure Receiver Link (Expires {data.expires_at})
+        <p className="text-xs text-[#57534E]">
+          Secure Receiver Link (Expires {data.expires_at})
         </p>
         <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
           <h1 className="font-serif-title text-2xl font-medium text-[#141413]">

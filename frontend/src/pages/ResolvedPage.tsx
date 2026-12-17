@@ -54,10 +54,7 @@ export function ResolvedPage({ onCaseActive }: { onCaseActive: (id: string) => v
       <main className="mx-auto max-w-5xl px-4 py-7 sm:px-6 space-y-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b border-[#E5E2DC] pb-5">
           <div>
-            <p className="font-mono-code text-[11px] uppercase tracking-wider text-[#57534E]">
-              Stage 8: Effort Telemetry &amp; Forensic Evidence Record
-            </p>
-            <h1 className="font-serif-title mt-1 text-2xl sm:text-3xl font-medium text-[#141413]">
+            <h1 className="font-serif-title text-2xl sm:text-3xl font-medium text-[#141413]">
               Forensic Closure &amp; Audit Summary
             </h1>
           </div>

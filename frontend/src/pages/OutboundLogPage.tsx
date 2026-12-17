@@ -25,10 +25,7 @@ export function OutboundLogPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6 space-y-6">
       <div className="border-b border-[#E5E2DC] pb-5">
-        <p className="font-mono-code text-[11px] uppercase tracking-wider text-[#57534E]">
-          Adapter Telemetry: Mock SMTP Inbox, Org-Scoped PDFs, and Receiver Links
-        </p>
-        <h1 className="font-serif-title mt-1 text-2xl sm:text-3xl font-medium text-[#141413]">
+        <h1 className="font-serif-title text-2xl sm:text-3xl font-medium text-[#141413]">
           Outbound Mail &amp; Webhook Log
         </h1>
       </div>

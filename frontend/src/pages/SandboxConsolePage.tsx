@@ -74,7 +74,7 @@ export function SandboxConsolePage({ activeCaseId }: { activeCaseId?: string }) 
     <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6 space-y-6">
       <GlassCard tint={0.88} blur={1} className={`rounded-2xl border border-black/10 border-t-4 ${orgAccent} p-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between animate-rise`}>
         <div>
-          <p className="font-mono-code text-[11px] uppercase tracking-wider text-[#C23B22]">
+          <p className="text-xs font-semibold text-[#C23B22]">
             {data.org.sandbox_label}
           </p>
           <h1 className="font-serif-title mt-1 text-2xl sm:text-3xl font-medium text-[#141413]">

@@ -30,10 +30,7 @@ export function OrgHubPage({ activeCaseId }: { activeCaseId?: string }) {
     <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b border-[#E5E2DC] pb-4 animate-rise">
         <div>
-          <span className="inline-block rounded bg-[#141413] px-2 py-0.5 font-mono-code text-[10px] font-medium uppercase tracking-wider text-[#F8F7F4]">
-            Workspace Directory
-          </span>
-          <h1 className="font-serif-title mt-2 text-2xl sm:text-3xl font-medium text-[#141413]">
+          <h1 className="font-serif-title text-2xl sm:text-3xl font-medium text-[#141413]">
             Organization Consoles &amp; Relay
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-[#57534E]">
