@@ -1,0 +1,317 @@
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { StepProgress } from '../components/StepProgress';
+import { api } from '../lib/api';
+import type { CanonicalRecord, CaseDetail } from '../types';
+
+export function PlanPage({ onCaseActive }: { onCaseActive: (id: string) => void }) {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const [caseData, setCaseData] = useState<CaseDetail | null>(null);
+  const [canonical, setCanonical] = useState<CanonicalRecord | null>(null);
+  const [authUser, setAuthUser] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!id) return;
+    onCaseActive(id);
+    api.getCase(id).then((c) => {
+      setCaseData(c);
+      setCanonical(c.canonical);
+      setAuthUser(c.authorizing_user);
+    }).catch((err) => setError(err.message));
+  }, [id, onCaseActive]);
+
+  const handleConfirmAndRoute = async () => {
+    if (!id || !canonical) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const routed = await api.confirmAndPlan(id, canonical, authUser);
+      setCaseData(routed);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleComposeAndProceed = async () => {
+    if (!id || !canonical) return;
+    setBusy(true);
+    setError(null);
+    try {
+      let current = caseData;
+      if (!current?.org_plan || current.org_plan.length === 0) {
+        current = await api.confirmAndPlan(id, canonical, authUser);
+      }
+      await api.composeDrafts(id);
+      navigate(`/cases/${id}/drafts`);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!caseData || !canonical) {
+    return (
+      <main className="mx-auto max-w-6xl px-4 py-10 text-sm text-[#57534E]">
+        {error ? <div className="text-[#C23B22]">{error}</div> : 'Loading compiled case record...'}
+      </main>
+    );
+  }
+
+  const updateIdentifier = (key: string, val: string) => {
+    const numKeys = ['amount_inr', 'amount', 'billed_amount_inr', 'requested_amount_inr'];
+    const parsed = numKeys.includes(key) && !Number.isNaN(Number(val)) && val.trim() !== '' ? Number(val) : val;
+    setCanonical({
+      ...canonical,
+      identifiers: { ...canonical.identifiers, [key]: parsed },
+    });
+  };
+
+  const waves = Array.from(new Set(caseData.org_plan.map((p) => p.wave))).sort((a, b) => a - b);
+
+  return (
+    <>
+      <StepProgress caseId={caseData.id} currentStep="plan" status={caseData.status} />
+      <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6 space-y-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b border-[#E5E2DC] pb-5">
+          <div>
+            <p className="font-mono-code text-[11px] uppercase tracking-wider text-[#57534E]">
+              Stage 2 & 3: Local PII Boundary, Fact Confirmation, and Org Router
+            </p>
+            <h1 className="font-serif-title mt-1 text-2xl sm:text-3xl font-medium text-[#141413]">
+              Confirm Extracted Facts & Dispatch Plan
+            </h1>
+          </div>
+          <span className="font-mono-code text-xs text-[#57534E] border border-[#E5E2DC] bg-[#FFFFFF] px-2.5 py-1 rounded self-start sm:self-auto">
+            Extractor: {caseData.ai_mode === 'cached_fixture' ? 'Cached Structured Output' : caseData.ai_mode}
+          </span>
+        </div>
+
+        {/* Local PII Masking Preview */}
+        <section className="rounded border border-[#E5E2DC] bg-[#FFFFFF] p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 className="text-sm font-semibold text-[#141413]">Local PII Masking Boundary</h2>
+            <span className="text-xs text-[#57534E]">
+              {caseData.pii_report.length} sensitive token(s) redacted prior to extraction
+            </span>
+          </div>
+          {caseData.pii_report.length > 0 ? (
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4 mb-4">
+              {caseData.pii_report.map((item, idx) => (
+                <div key={idx} className="rounded border border-[#E5E2DC] bg-[#F8F7F4] p-2.5 text-xs">
+                  <div className="font-mono-code text-[11px] uppercase text-[#57534E]">{item.field}</div>
+                  <div className="mt-1 font-mono-code text-[#141413]">
+                    {item.redacted_source} -&gt; <span className="font-semibold text-[#C23B22]">{item.masked_token}</span>
+                  </div>
+                  <div className="mt-1 text-[11px] text-[#57534E]">{item.rule_applied}</div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs text-[#57534E] mb-3">No sensitive Aadhaar, PAN, full account, or phone patterns detected in raw intake.</p>
+          )}
+          <details className="text-xs">
+            <summary className="cursor-pointer font-medium text-[#57534E] hover:text-[#141413]">
+              Inspect Masked Text Sent to Extractor
+            </summary>
+            <pre className="mt-2 whitespace-pre-wrap rounded border border-[#E5E2DC] bg-[#F8F7F4] p-3 font-mono-code text-xs text-[#141413]">
+              {caseData.masked_text}
+            </pre>
+          </details>
+        </section>
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          {/* Editable Canonical Case Record */}
+          <section className="lg:col-span-7 rounded border border-[#E5E2DC] bg-[#FFFFFF] p-4 sm:p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#E5E2DC] pb-3">
+              <h2 className="text-sm font-semibold text-[#141413]">Canonical Case Record</h2>
+              <span className="text-xs text-[#57534E]">Edit any field before routing</span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label htmlFor="issue-type" className="text-xs font-medium text-[#57534E]">Issue Classification</label>
+                  <span className="font-mono-code text-[10px] rounded bg-[#F2EFE9] px-1.5 py-0.5 text-[#57534E]">
+                    {caseData.field_provenance.issue_type || 'AI-derived'}
+                  </span>
+                </div>
+                <select
+                  id="issue-type"
+                  value={canonical.issue_type}
+                  onChange={(e) => setCanonical({ ...canonical, issue_type: e.target.value })}
+                  className="w-full rounded border border-[#E5E2DC] bg-[#F8F7F4] px-2.5 py-1.5 text-xs font-mono-code text-[#141413]"
+                >
+                  <option value="scam_transfer">scam_transfer</option>
+                  <option value="upi_debited_not_credited">upi_debited_not_credited</option>
+                  <option value="cashless_claim_hold">cashless_claim_hold</option>
+                  <option value="damaged_parcel">damaged_parcel</option>
+                  <option value="billing_dispute">billing_dispute</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="confirm-user" className="block text-xs font-medium text-[#57534E] mb-1">
+                  Authorizing User
+                </label>
+                <input
+                  id="confirm-user"
+                  type="text"
+                  value={authUser}
+                  onChange={(e) => setAuthUser(e.target.value)}
+                  className="w-full rounded border border-[#E5E2DC] bg-[#F8F7F4] px-2.5 py-1.5 text-xs text-[#141413]"
+                />
+              </div>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label htmlFor="problem-summary" className="text-xs font-medium text-[#57534E]">Problem Summary</label>
+                <span className="font-mono-code text-[10px] rounded bg-[#F2EFE9] px-1.5 py-0.5 text-[#57534E]">
+                  {caseData.field_provenance.problem_summary === 'ai_derived' ? 'AI-derived' : 'Confirmed'}
+                </span>
+              </div>
+              <textarea
+                id="problem-summary"
+                rows={3}
+                value={canonical.problem_summary}
+                onChange={(e) => setCanonical({ ...canonical, problem_summary: e.target.value })}
+                className="w-full rounded border border-[#E5E2DC] bg-[#F8F7F4] p-2.5 text-xs text-[#141413] leading-relaxed"
+              />
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label htmlFor="requested-outcome" className="text-xs font-medium text-[#57534E]">Requested Outcome</label>
+                <span className="font-mono-code text-[10px] rounded bg-[#F2EFE9] px-1.5 py-0.5 text-[#57534E]">
+                  AI-derived
+                </span>
+              </div>
+              <textarea
+                id="requested-outcome"
+                rows={2}
+                value={canonical.requested_outcome}
+                onChange={(e) => setCanonical({ ...canonical, requested_outcome: e.target.value })}
+                className="w-full rounded border border-[#E5E2DC] bg-[#F8F7F4] p-2.5 text-xs text-[#141413]"
+              />
+            </div>
+
+            <div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#57534E] mb-2">
+                Extracted Identifiers (Deterministic + AI)
+              </div>
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {Object.entries(canonical.identifiers).map(([k, v]) => (
+                  <div key={k} className="rounded border border-[#E5E2DC] bg-[#F8F7F4] p-2">
+                    <div className="flex items-center justify-between mb-1">
+                      <label htmlFor={`id-${k}`} className="font-mono-code text-[11px] text-[#57534E]">
+                        {k}
+                      </label>
+                      <span className="font-mono-code text-[10px] text-[#57534E]">
+                        {caseData.field_provenance[`identifiers.${k}`] === 'deterministic_regex' ? 'Regex' : 'AI-derived'}
+                      </span>
+                    </div>
+                    <input
+                      id={`id-${k}`}
+                      type="text"
+                      value={String(v)}
+                      onChange={(e) => updateIdentifier(k, e.target.value)}
+                      className="w-full rounded border border-[#E5E2DC] bg-[#FFFFFF] px-2 py-1 font-mono-code text-xs text-[#141413] tabular-nums"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E2DC]">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={handleConfirmAndRoute}
+                className="rounded border border-[#141413] bg-[#FFFFFF] px-4 py-2 text-xs font-medium text-[#141413] hover:bg-[#F2EFE9] disabled:opacity-50"
+              >
+                {busy ? 'Routing...' : 'Re-Run Org Router'}
+              </button>
+              <span className="text-xs text-[#57534E]">
+                Router reads declarative profiles from protocol/orgs/
+              </span>
+            </div>
+          </section>
+
+          {/* Org Plan & Dependency Graph */}
+          <section className="lg:col-span-5 rounded border border-[#E5E2DC] bg-[#FFFFFF] p-4 sm:p-5 flex flex-col justify-between space-y-4">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between border-b border-[#E5E2DC] pb-3">
+                <h2 className="text-sm font-semibold text-[#141413]">Detected Organization Plan</h2>
+                <span className="font-mono-code text-xs text-[#57534E] tabular-nums">
+                  {caseData.org_plan.length} matched
+                </span>
+              </div>
+
+              {caseData.org_plan.length === 0 ? (
+                <div className="rounded border border-[#E5E2DC] bg-[#F8F7F4] p-4 text-xs text-[#57534E]">
+                  Click <strong>Confirm &amp; Compose Drafts</strong> (or <strong>Re-Run Org Router</strong>) to evaluate active Org Profiles against your confirmed identifiers.
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {waves.map((wave) => (
+                    <div key={wave} className="space-y-2">
+                      <div className="font-mono-code text-[11px] uppercase tracking-wider text-[#57534E]">
+                        Wave {wave} ({wave === 1 ? 'Parallel Dispatch' : 'Reference-Dependent'})
+                      </div>
+                      {caseData.org_plan
+                        .filter((p) => p.wave === wave)
+                        .map((org) => (
+                          <div key={org.org_slug} className="rounded border border-[#E5E2DC] bg-[#F8F7F4] p-3">
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <div className="text-sm font-semibold text-[#141413]">{org.org_name}</div>
+                                <div className="font-mono-code text-[11px] text-[#57534E]">{org.ticket_type}</div>
+                              </div>
+                              <span className="font-mono-code text-[11px] text-[#57534E] tabular-nums shrink-0">
+                                SLA {org.sla.first_response_hours}h / {org.sla.resolution_hours}h
+                              </span>
+                            </div>
+                            <ul className="mt-2 space-y-0.5 text-xs text-[#57534E]">
+                              {org.match_reasons.map((r, i) => (
+                                <li key={i}>{r}</li>
+                              ))}
+                            </ul>
+                            {org.depends_on.length > 0 && (
+                              <div className="mt-2 rounded border border-[#E5E2DC] bg-[#FFFFFF] px-2.5 py-1.5 font-mono-code text-[11px] text-[#1E3A5F]">
+                                Waits for: {org.depends_on.map((d) => `${d.org} -> ${d.as}`).join(', ')}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {error && (
+              <div role="alert" className="rounded border border-[#C23B22] bg-[#FCEAE6] px-3 py-2 text-xs text-[#9A2B17]">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="button"
+              disabled={busy}
+              onClick={handleComposeAndProceed}
+              className="w-full rounded bg-[#C23B22] px-4 py-2.5 text-sm font-medium text-[#FFFFFF] hover:bg-[#A6311B] transition-subtle disabled:opacity-50"
+            >
+              {busy ? 'Composing Schemas...' : 'Confirm & Compose Per-Org Drafts'}
+            </button>
+          </section>
+        </div>
+      </main>
+    </>
+  );
+}

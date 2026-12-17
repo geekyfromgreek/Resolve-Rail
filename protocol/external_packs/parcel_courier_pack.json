@@ -1,0 +1,123 @@
+{
+  "pack_id": "parcel_courier",
+  "pack_name": "E-Commerce Damaged Parcel Pack (Marketplace + Courier)",
+  "description": "External non-fintech support pack proving zero-code horizontal scalability across marketplace order desks and courier logistics.",
+  "orgs": [
+    {
+      "slug": "aurora_marketplace",
+      "pack_id": "parcel_courier",
+      "name": "Aurora Marketplace (Demo)",
+      "domain": "ecommerce_support",
+      "id_prefix": "AUR",
+      "sandbox_label": "Simulated E-Commerce Seller & Buyer Support Desk (Non-Production)",
+      "channels": [
+        { "type": "sandbox_api", "priority": 1 },
+        { "type": "email", "address": "claims@auroramarket.example", "priority": 2 }
+      ],
+      "ticket_type": "marketplace.damaged_parcel.v1",
+      "schema_definition": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "MarketplaceDamagedParcel",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["order_id", "item_sku", "order_amount_inr", "damage_description"],
+        "properties": {
+          "order_id": { "type": "string", "minLength": 4 },
+          "item_sku": { "type": "string", "minLength": 3 },
+          "order_amount_inr": { "type": "number", "minimum": 1 },
+          "damage_description": { "type": "string", "minLength": 5, "maxLength": 1000 }
+        }
+      },
+      "triggers": {
+        "identifiers": ["order_id", "tracking_id"],
+        "issue_types": ["damaged_parcel"]
+      },
+      "required_fields": ["order_id", "item_sku", "order_amount_inr", "damage_description"],
+      "deferred_fields": [],
+      "field_mapping": {
+        "order_id": { "source": "canonical.identifiers.order_id" },
+        "item_sku": { "source": "canonical.identifiers.item_sku", "default": "SKU-ELEC-409" },
+        "order_amount_inr": { "source": "canonical.identifiers.amount_inr" },
+        "damage_description": { "source": "canonical.problem_summary" }
+      },
+      "evidence_policy": {
+        "allow": ["unboxing_photo", "tax_invoice", "order_receipt"],
+        "deny": ["full_aadhaar", "bank_statement", "other_bank_cards"]
+      },
+      "depends_on": [],
+      "sla": {
+        "first_response_hours": 12,
+        "resolution_hours": 48,
+        "escalate_to": "marketplace_grievance_officer",
+        "escalation_authority": "Aurora Grievance Officer (Consumer Protection E-Commerce Rules)"
+      },
+      "status_map": {
+        "TICKET_OPEN": "submitted",
+        "SELLER_NOTIFIED": "acknowledged",
+        "CLAIM_REVIEW": "in_progress",
+        "PHOTO_NEEDED": "needs_info",
+        "REPLACEMENT_ISSUED": "resolved",
+        "REJECTED": "rejected"
+      }
+    },
+    {
+      "slug": "swifttrack_courier",
+      "pack_id": "parcel_courier",
+      "name": "SwiftTrack Courier (Demo)",
+      "domain": "logistics_courier",
+      "id_prefix": "SWT",
+      "sandbox_label": "Simulated Last-Mile Courier Transit Claims Portal (Non-Production)",
+      "channels": [
+        { "type": "sandbox_api", "priority": 1 },
+        { "type": "secure_link", "priority": 2 }
+      ],
+      "ticket_type": "courier.transit_damage.v1",
+      "schema_definition": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "CourierTransitDamage",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["awb_tracking_id", "delivery_date", "inspection_notes", "marketplace_ticket_ref"],
+        "properties": {
+          "awb_tracking_id": { "type": "string", "minLength": 5 },
+          "delivery_date": { "type": "string", "minLength": 8 },
+          "inspection_notes": { "type": "string", "minLength": 5, "maxLength": 1000 },
+          "marketplace_ticket_ref": { "type": "string", "minLength": 4 }
+        }
+      },
+      "triggers": {
+        "identifiers": ["tracking_id"],
+        "issue_types": ["damaged_parcel"]
+      },
+      "required_fields": ["awb_tracking_id", "delivery_date", "inspection_notes", "marketplace_ticket_ref"],
+      "deferred_fields": ["marketplace_ticket_ref"],
+      "field_mapping": {
+        "awb_tracking_id": { "source": "canonical.identifiers.tracking_id" },
+        "delivery_date": { "source": "canonical.identifiers.txn_timestamp" },
+        "inspection_notes": { "source": "canonical.problem_summary" },
+        "marketplace_ticket_ref": { "source": "injected.marketplace_ticket_ref" }
+      },
+      "evidence_policy": {
+        "allow": ["unboxing_photo", "packaging_label_photo"],
+        "deny": ["tax_invoice", "payment_screenshot", "other_bank_cards", "full_aadhaar"]
+      },
+      "depends_on": [
+        { "org": "aurora_marketplace", "need": "ticket_ref", "as": "marketplace_ticket_ref" }
+      ],
+      "sla": {
+        "first_response_hours": 8,
+        "resolution_hours": 36,
+        "escalate_to": "hub_operations_manager",
+        "escalation_authority": "SwiftTrack Regional Hub Operations & Transit Insurance Desk"
+      },
+      "status_map": {
+        "LOGGED": "submitted",
+        "HUB_VERIFIED": "acknowledged",
+        "TRANSIT_AUDIT": "in_progress",
+        "LABEL_PHOTO_REQUIRED": "needs_info",
+        "LIABILITY_ACCEPTED": "resolved",
+        "CLOSED": "rejected"
+      }
+    }
+  ]
+}

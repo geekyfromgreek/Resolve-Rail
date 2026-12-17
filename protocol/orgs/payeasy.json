@@ -1,0 +1,55 @@
+{
+  "slug": "payeasy",
+  "pack_id": "fintech_upi",
+  "name": "PayEasy UPI (Demo)",
+  "domain": "fintech_upi",
+  "id_prefix": "PAY",
+  "sandbox_label": "Simulated UPI Payment App Portal (Non-Production)",
+  "channels": [
+    { "type": "sandbox_api", "priority": 1 },
+    { "type": "email", "address": "grievance@payeasy.example", "priority": 2 }
+  ],
+  "ticket_type": "payeasy.upi_dispute.v1",
+  "schema": "schemas/payeasy.upi_dispute.v1.json",
+  "triggers": {
+    "identifiers": ["vpa", "upi_txn_id"],
+    "issue_types": ["upi_debited_not_credited", "scam_transfer"]
+  },
+  "required_fields": [
+    "upi_txn_id",
+    "payer_vpa",
+    "payee_vpa",
+    "amount_inr",
+    "txn_timestamp",
+    "dispute_reason"
+  ],
+  "deferred_fields": [],
+  "field_mapping": {
+    "upi_txn_id": { "source": "canonical.identifiers.upi_txn_id" },
+    "payer_vpa": { "source": "canonical.identifiers.payer_vpa", "default": "user@payeasy" },
+    "payee_vpa": { "source": "canonical.identifiers.vpa" },
+    "amount_inr": { "source": "canonical.identifiers.amount_inr" },
+    "txn_timestamp": { "source": "canonical.identifiers.txn_timestamp" },
+    "dispute_reason": { "source": "canonical.issue_type" },
+    "summary": { "source": "canonical.problem_summary" }
+  },
+  "evidence_policy": {
+    "allow": ["payment_screenshot", "merchant_chat", "sms_alert"],
+    "deny": ["full_account_number", "bank_statement", "statement_extract", "full_aadhaar", "pan_card"]
+  },
+  "depends_on": [],
+  "sla": {
+    "first_response_hours": 12,
+    "resolution_hours": 48,
+    "escalate_to": "grievance_officer",
+    "escalation_authority": "PayEasy Grievance Redressal Officer (NPCI UPI Guidelines)"
+  },
+  "status_map": {
+    "LOGGED": "submitted",
+    "ACK": "acknowledged",
+    "UNDER_REVIEW": "in_progress",
+    "INFO_REQUESTED": "needs_info",
+    "REFUND_INITIATED": "resolved",
+    "DECLINED": "rejected"
+  }
+}

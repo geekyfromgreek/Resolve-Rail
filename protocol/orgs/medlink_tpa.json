@@ -1,0 +1,54 @@
+{
+  "slug": "medlink_tpa",
+  "pack_id": "healthtech_claim",
+  "name": "MedLink TPA (Demo)",
+  "domain": "healthtech_tpa",
+  "id_prefix": "TPA",
+  "sandbox_label": "Simulated Third-Party Administrator Portal (Non-Production)",
+  "channels": [
+    { "type": "sandbox_api", "priority": 1 },
+    { "type": "email", "address": "preauth@medlink.example", "priority": 2 }
+  ],
+  "ticket_type": "tpa.cashless_preauth.v1",
+  "schema": "schemas/tpa.cashless_preauth.v1.json",
+  "triggers": {
+    "identifiers": ["policy_number", "claim_id"],
+    "issue_types": ["cashless_claim_hold"]
+  },
+  "required_fields": [
+    "claim_id",
+    "policy_number",
+    "requested_amount_inr",
+    "hospital_ticket_ref",
+    "query_response_summary"
+  ],
+  "deferred_fields": ["hospital_ticket_ref"],
+  "field_mapping": {
+    "claim_id": { "source": "canonical.identifiers.claim_id" },
+    "policy_number": { "source": "canonical.identifiers.policy_number" },
+    "requested_amount_inr": { "source": "canonical.identifiers.amount_inr" },
+    "hospital_ticket_ref": { "source": "injected.hospital_ticket_ref" },
+    "query_response_summary": { "source": "canonical.problem_summary" }
+  },
+  "evidence_policy": {
+    "allow": ["discharge_summary", "hospital_bill", "preauth_form"],
+    "deny": ["full_aadhaar", "unrelated_payment_history"]
+  },
+  "depends_on": [
+    { "org": "city_care_hospital", "need": "ticket_ref", "as": "hospital_ticket_ref" }
+  ],
+  "sla": {
+    "first_response_hours": 4,
+    "resolution_hours": 12,
+    "escalate_to": "tpa_grievance_head",
+    "escalation_authority": "MedLink TPA Grievance Officer (IRDAI Cashless Turnaround Rules)"
+  },
+  "status_map": {
+    "RECEIVED": "submitted",
+    "CLINICAL_AUDIT": "acknowledged",
+    "UNDER_ASSESSMENT": "in_progress",
+    "ADDITIONAL_DOCS": "needs_info",
+    "RECOMMENDED": "resolved",
+    "REJECTED": "rejected"
+  }
+}

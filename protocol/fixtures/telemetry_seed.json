@@ -1,0 +1,61 @@
+{
+  "privacy_guarantee": "k-anonymity enforced at k >= 5; zero personal identifiers, names, VPAs, account numbers, or raw case text are stored or exposed.",
+  "k_threshold": 5,
+  "seeded_buckets": [
+    {
+      "bucket_id": "fintech_upi_app",
+      "org_category": "UPI Payment Apps",
+      "domain": "fintech_upi",
+      "region_cluster": "West India Metro Cluster",
+      "case_count": 48,
+      "avg_first_response_hours": 6.4,
+      "avg_resolution_hours": 31.2,
+      "sla_breach_rate_pct": 8.3,
+      "top_friction_driver": "Missing bank RRN cross-reference on collect requests"
+    },
+    {
+      "bucket_id": "fintech_remitter_bank",
+      "org_category": "Remitter Banks",
+      "domain": "fintech_banking",
+      "region_cluster": "West India Metro Cluster",
+      "case_count": 42,
+      "avg_first_response_hours": 18.7,
+      "avg_resolution_hours": 61.5,
+      "sla_breach_rate_pct": 21.4,
+      "top_friction_driver": "Delayed UPI app ticket reference handoff during golden hour"
+    },
+    {
+      "bucket_id": "cyber_forensic_intake",
+      "org_category": "Cybercrime Intake Desks",
+      "domain": "cyber_forensics",
+      "region_cluster": "Multi-State Aggregate",
+      "case_count": 37,
+      "avg_first_response_hours": 4.1,
+      "avg_resolution_hours": 38.0,
+      "sla_breach_rate_pct": 5.4,
+      "top_friction_driver": "Unstructured citizen screenshots lacking UTC timeline"
+    },
+    {
+      "bucket_id": "healthtech_tpa_insurer",
+      "org_category": "Health TPAs and Insurers",
+      "domain": "healthtech_tpa",
+      "region_cluster": "National Cashless Network",
+      "case_count": 29,
+      "avg_first_response_hours": 11.2,
+      "avg_resolution_hours": 44.8,
+      "sla_breach_rate_pct": 17.2,
+      "top_friction_driver": "ICD code mismatch between hospital discharge and TPA pre-auth"
+    },
+    {
+      "bucket_id": "ecommerce_logistics",
+      "org_category": "Marketplace & Courier Desks",
+      "domain": "ecommerce_support",
+      "region_cluster": "Tier-1 Delivery Zones",
+      "case_count": 3,
+      "avg_first_response_hours": 9.8,
+      "avg_resolution_hours": 29.4,
+      "sla_breach_rate_pct": 12.0,
+      "top_friction_driver": "Circular ticket reference dependency between seller and courier"
+    }
+  ]
+}

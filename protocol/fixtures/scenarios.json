@@ -1,0 +1,213 @@
+{
+  "scenarios": [
+    {
+      "id": "hero_upi_scam",
+      "title": "PS-05 Hero: UPI Scam & Failed Debit Freeze",
+      "subtitle": "PayEasy UPI, Northfield Bank, and Cybercrime NCRP Intake (Parallel + Dependent)",
+      "pack_id": "fintech_upi",
+      "authorizing_user": "Aarav Deshmukh",
+      "texts": {
+        "en": "On 17 Dec 2026 at 09:14 IST, Rs 24500 was debited from my Northfield Bank account 5010023489014821 via PayEasy UPI (Txn ID PE2026121709142288, RRN 634918274512) to suspect VPA merchantrefund.desk@okaxis from my VPA aarav.d@payeasy. The caller impersonated courier support and tricked me into approving a collect request. My phone is 9820145678, PAN ABCDE1234F, Aadhaar 4821 9034 7712. Please freeze the recipient mule trail, issue a bank lien/chargeback, and log a cybercrime intake.",
+        "mr": "17 Dec 2026 roji sakali 09:14 vajta majhya Northfield Bank khate 5010023489014821 madhun Rs 24500 PayEasy UPI dvare (Txn ID PE2026121709142288, RRN 634918274512) VPA merchantrefund.desk@okaxis var fasavnukine debit jhale. Majha VPA aarav.d@payeasy aahe, mobile 9820145678, PAN ABCDE1234F, Aadhaar 4821 9034 7712. Krupaya mule khate tatkal freeze kara ani bank dispute v cybercrime nondani kara.",
+        "hi": "17 Dec 2026 ko subah 09:14 baje mere Northfield Bank khate 5010023489014821 se Rs 24500 PayEasy UPI ke madhyam se (Txn ID PE2026121709142288, RRN 634918274512) farzi VPA merchantrefund.desk@okaxis par kat gaye. Mera VPA aarav.d@payeasy hai, mobile 9820145678, PAN ABCDE1234F, Aadhaar 4821 9034 7712. Kripya turant mule khata freeze karayen aur bank chargeback aur cybercrime shikayat darj karein."
+      },
+      "cached_extraction": {
+        "issue_type": "scam_transfer",
+        "problem_summary": "Unauthorized UPI collect scam debit of INR 24,500 transferred from Northfield Bank account ending 4821 via PayEasy to suspect VPA merchantrefund.desk@okaxis. Immediate lien freeze, UPI app dispute, and NCRP golden-hour cyber intake requested.",
+        "requested_outcome": "Freeze beneficiary mule account under RBI/NCRP golden-hour protocol, log bank chargeback/dispute with UPI App reference, and issue NCRP acknowledgement.",
+        "identifiers": {
+          "upi_txn_id": "PE2026121709142288",
+          "rrn": "634918274512",
+          "vpa": "merchantrefund.desk@okaxis",
+          "payer_vpa": "aarav.d@payeasy",
+          "account_last4": "4821",
+          "amount_inr": 24500,
+          "txn_timestamp": "2026-12-17T09:14:00+05:30"
+        },
+        "entities": [
+          "PayEasy UPI",
+          "Northfield Bank",
+          "Cybercrime NCRP Desk",
+          "merchantrefund.desk@okaxis"
+        ],
+        "timeline": [
+          "2026-12-17T09:11:00+05:30: Fraudulent caller impersonated courier support on WhatsApp.",
+          "2026-12-17T09:14:00+05:30: INR 24,500 debited via PayEasy UPI (RRN 634918274512).",
+          "2026-12-17T09:15:00+05:30: Bank SMS debit alert received for account ending 4821."
+        ]
+      },
+      "sample_attachments": [
+        {
+          "filename": "upi_debit_receipt.png",
+          "category": "payment_screenshot",
+          "mime_type": "image/png",
+          "size_bytes": 184320,
+          "preview_note": "PayEasy screen capture showing Txn ID PE2026121709142288 and INR 24,500 debit."
+        },
+        {
+          "filename": "scammer_whatsapp_chat.pdf",
+          "category": "merchant_chat",
+          "mime_type": "application/pdf",
+          "size_bytes": 92400,
+          "preview_note": "Chat export with impersonator requesting UPI collect approval."
+        },
+        {
+          "filename": "northfield_mini_statement.pdf",
+          "category": "statement_extract",
+          "mime_type": "application/pdf",
+          "size_bytes": 112640,
+          "preview_note": "Redacted bank mini-statement extract showing RRN 634918274512 debit."
+        },
+        {
+          "filename": "golden_hour_timeline.json",
+          "category": "forensic_timeline",
+          "mime_type": "application/json",
+          "size_bytes": 4120,
+          "preview_note": "Structured UTC incident timeline compiled for NCRP intake."
+        },
+        {
+          "filename": "aadhaar_kyc_copy.pdf",
+          "category": "full_aadhaar",
+          "mime_type": "application/pdf",
+          "size_bytes": 245100,
+          "preview_note": "Sensitive full Aadhaar document (automatically withheld from all orgs by policy)."
+        }
+      ]
+    },
+    {
+      "id": "healthtech_cashless",
+      "title": "PS-05 HealthTech: Cashless Claim Hold-Up",
+      "subtitle": "City Care Hospital, MedLink TPA, and Shield Health Insurance (Sequential)",
+      "pack_id": "healthtech_claim",
+      "authorizing_user": "Meera Kulkarni",
+      "texts": {
+        "en": "My mother's cashless hospitalization claim (Claim ID CLM-2026-44190, Policy SHD-9920184, UHID CC-88412) for Rs 148000 admitted on 2026-12-14 at City Care Hospital is stuck between the hospital billing desk, MedLink TPA, and Shield Health Insurance due to an unlinked discharge summary code ICD-10-K80.2. Please coordinate hospital clinical packet release, TPA pre-auth recommendation, and insurer final settlement. Contact 9811223344, Aadhaar 5511 2233 4499.",
+        "mr": "Majhya aaiche cashless hospital claim (Claim ID CLM-2026-44190, Policy SHD-9920184, UHID CC-88412) Rs 148000 City Care Hospital madhe 2026-12-14 pasun adakle aahe. Hospital, MedLink TPA ani Shield Health madhe discharge summary code mule vilamb hot aahe.",
+        "hi": "Meri maa ka cashless health claim (Claim ID CLM-2026-44190, Policy SHD-9920184, UHID CC-88412) Rs 148000 City Care Hospital mein 2026-12-14 se atka hua hai. Hospital, MedLink TPA aur Shield Health ke beech discharge summary query ke karan settlement ruka hai."
+      },
+      "cached_extraction": {
+        "issue_type": "cashless_claim_hold",
+        "problem_summary": "Cashless hospitalization settlement of INR 148,000 stalled across City Care Hospital, MedLink TPA, and Shield Health Insurance over missing ICD-10-K80.2 discharge alignment.",
+        "requested_outcome": "Release structured clinical packet from hospital, complete MedLink TPA pre-auth clearance, and trigger Shield Health cashless settlement before discharge.",
+        "identifiers": {
+          "uhid": "CC-88412",
+          "claim_id": "CLM-2026-44190",
+          "policy_number": "SHD-9920184",
+          "admission_date": "2026-12-14",
+          "icd_code": "ICD-10-K80.2",
+          "amount_inr": 148000,
+          "txn_timestamp": "2026-12-14T11:30:00+05:30"
+        },
+        "entities": [
+          "City Care Hospital Billing",
+          "MedLink TPA",
+          "Shield Health Insurance"
+        ],
+        "timeline": [
+          "2026-12-14T11:30:00+05:30: Emergency admission logged under UHID CC-88412.",
+          "2026-12-16T16:10:00+05:30: MedLink TPA raised query on discharge ICD code.",
+          "2026-12-17T10:00:00+05:30: Discharge held pending insurer final settlement."
+        ]
+      },
+      "sample_attachments": [
+        {
+          "filename": "discharge_summary_signed.pdf",
+          "category": "discharge_summary",
+          "mime_type": "application/pdf",
+          "size_bytes": 310200,
+          "preview_note": "Signed clinical discharge summary with ICD-10-K80.2 coding."
+        },
+        {
+          "filename": "hospital_itemized_bill.pdf",
+          "category": "hospital_bill",
+          "mime_type": "application/pdf",
+          "size_bytes": 195400,
+          "preview_note": "Itemized inpatient invoice totaling INR 148,000."
+        },
+        {
+          "filename": "tpa_preauth_form.pdf",
+          "category": "preauth_form",
+          "mime_type": "application/pdf",
+          "size_bytes": 142000,
+          "preview_note": "Cashless pre-authorization form with hospital seal."
+        },
+        {
+          "filename": "shield_policy_schedule.pdf",
+          "category": "policy_schedule",
+          "mime_type": "application/pdf",
+          "size_bytes": 88200,
+          "preview_note": "Policy coverage schedule SHD-9920184."
+        },
+        {
+          "filename": "patient_aadhaar_kyc.pdf",
+          "category": "full_aadhaar",
+          "mime_type": "application/pdf",
+          "size_bytes": 201000,
+          "preview_note": "Sensitive patient Aadhaar (withheld from all orgs by policy)."
+        }
+      ]
+    },
+    {
+      "id": "hotswap_damaged_parcel",
+      "title": "Hot-Swap Case: Damaged Parcel Claim",
+      "subtitle": "Aurora Marketplace and SwiftTrack Courier (Requires Parcel External Pack)",
+      "pack_id": "parcel_courier",
+      "authorizing_user": "Rohan Iyer",
+      "texts": {
+        "en": "My laptop monitor order (Order ID ORD-77821, SKU SKU-ELEC-409, Tracking ID AWB991827364) worth Rs 18999 arrived cracked on 2026-12-16T15:20:00+05:30. Aurora Marketplace asked me to file a transit damage claim with SwiftTrack Courier first, and SwiftTrack asked for the marketplace ticket reference. Phone 9900112233, Aadhaar 7788 1122 3344.",
+        "mr": "Majha parcel Order ID ORD-77821 (Tracking ID AWB991827364) Rs 18999 tutlelya avasthet milale. Aurora Marketplace ani SwiftTrack Courier madhe claim adakla aahe.",
+        "hi": "Mera parcel Order ID ORD-77821 (Tracking ID AWB991827364) Rs 18999 tooti hui haalat mein mila. Aurora Marketplace aur SwiftTrack Courier ek doosre ka ticket reference maang rahe hain."
+      },
+      "cached_extraction": {
+        "issue_type": "damaged_parcel",
+        "problem_summary": "Electronic monitor (Order ORD-77821, AWB991827364) valued at INR 18,999 delivered with cracked display panel. Requires marketplace replacement ticket and courier transit liability claim.",
+        "requested_outcome": "Approve damaged-in-transit replacement via Aurora Marketplace and register transit liability under SwiftTrack Courier referencing marketplace ticket.",
+        "identifiers": {
+          "order_id": "ORD-77821",
+          "tracking_id": "AWB991827364",
+          "item_sku": "SKU-ELEC-409",
+          "amount_inr": 18999,
+          "txn_timestamp": "2026-12-16T15:20:00+05:30"
+        },
+        "entities": [
+          "Aurora Marketplace",
+          "SwiftTrack Courier"
+        ],
+        "timeline": [
+          "2026-12-16T15:20:00+05:30: Parcel AWB991827364 delivered with crushed outer corner.",
+          "2026-12-16T15:25:00+05:30: Unboxing photos captured showing screen fracture."
+        ]
+      },
+      "sample_attachments": [
+        {
+          "filename": "monitor_unboxing_damage.jpg",
+          "category": "unboxing_photo",
+          "mime_type": "image/jpeg",
+          "size_bytes": 412000,
+          "preview_note": "Timestamped unboxing photo of crushed outer box and cracked panel."
+        },
+        {
+          "filename": "shipping_awb_label.jpg",
+          "category": "packaging_label_photo",
+          "mime_type": "image/jpeg",
+          "size_bytes": 284000,
+          "preview_note": "Shipping label showing AWB991827364."
+        },
+        {
+          "filename": "aurora_tax_invoice.pdf",
+          "category": "tax_invoice",
+          "mime_type": "application/pdf",
+          "size_bytes": 118000,
+          "preview_note": "Marketplace tax invoice (allowed for marketplace, withheld from courier)."
+        },
+        {
+          "filename": "aadhaar_id.pdf",
+          "category": "full_aadhaar",
+          "mime_type": "application/pdf",
+          "size_bytes": 190000,
+          "preview_note": "Sensitive Aadhaar copy (withheld from all orgs)."
+        }
+      ]
+    }
+  ]
+}

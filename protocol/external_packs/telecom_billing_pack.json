@@ -1,0 +1,117 @@
+{
+  "pack_id": "telecom_billing",
+  "pack_name": "Telecom Billing & Roaming Dispute Pack",
+  "description": "External telecom dispute pack routing between operator billing desk and appellate nodal authority.",
+  "orgs": [
+    {
+      "slug": "metro_telecom",
+      "pack_id": "telecom_billing",
+      "name": "Metro Telecom Billing (Demo)",
+      "domain": "telecom_operator",
+      "id_prefix": "MTL",
+      "sandbox_label": "Simulated Telecom Customer Care Billing Desk (Non-Production)",
+      "channels": [
+        { "type": "sandbox_api", "priority": 1 },
+        { "type": "email", "address": "billing-care@metrotelecom.example", "priority": 2 }
+      ],
+      "ticket_type": "telecom.billing_dispute.v1",
+      "schema_definition": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "TelecomBillingDispute",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["subscriber_id", "invoice_number", "disputed_amount_inr", "billing_issue"],
+        "properties": {
+          "subscriber_id": { "type": "string", "minLength": 4 },
+          "invoice_number": { "type": "string", "minLength": 4 },
+          "disputed_amount_inr": { "type": "number", "minimum": 1 },
+          "billing_issue": { "type": "string", "minLength": 5, "maxLength": 1000 }
+        }
+      },
+      "triggers": {
+        "identifiers": ["invoice_number", "subscriber_id"],
+        "issue_types": ["billing_dispute"]
+      },
+      "required_fields": ["subscriber_id", "invoice_number", "disputed_amount_inr", "billing_issue"],
+      "deferred_fields": [],
+      "field_mapping": {
+        "subscriber_id": { "source": "canonical.identifiers.subscriber_id" },
+        "invoice_number": { "source": "canonical.identifiers.invoice_number" },
+        "disputed_amount_inr": { "source": "canonical.identifiers.amount_inr" },
+        "billing_issue": { "source": "canonical.problem_summary" }
+      },
+      "evidence_policy": {
+        "allow": ["bill_pdf", "roaming_activation_sms"],
+        "deny": ["full_aadhaar", "bank_statement"]
+      },
+      "depends_on": [],
+      "sla": {
+        "first_response_hours": 24,
+        "resolution_hours": 72,
+        "escalate_to": "telecom_appellate_authority",
+        "escalation_authority": "Metro Telecom Appellate Authority (TRAI Consumer Regulations)"
+      },
+      "status_map": {
+        "OPEN": "submitted",
+        "IN_AUDIT": "in_progress",
+        "INFO_NEEDED": "needs_info",
+        "CREDIT_ISSUED": "resolved",
+        "REJECTED": "rejected"
+      }
+    },
+    {
+      "slug": "telecom_nodal_desk",
+      "pack_id": "telecom_billing",
+      "name": "Telecom Nodal Appellate Desk (Demo)",
+      "domain": "telecom_regulator",
+      "id_prefix": "TND",
+      "sandbox_label": "Simulated Telecom Appellate Review Desk (Non-Production)",
+      "channels": [
+        { "type": "sandbox_api", "priority": 1 },
+        { "type": "secure_link", "priority": 2 }
+      ],
+      "ticket_type": "telecom.ombudsman_escalation.v1",
+      "schema_definition": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "TelecomAppellate",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["invoice_number", "disputed_amount_inr", "operator_ticket_ref"],
+        "properties": {
+          "invoice_number": { "type": "string", "minLength": 4 },
+          "disputed_amount_inr": { "type": "number", "minimum": 1 },
+          "operator_ticket_ref": { "type": "string", "minLength": 4 }
+        }
+      },
+      "triggers": {
+        "identifiers": ["invoice_number"],
+        "issue_types": ["billing_dispute"]
+      },
+      "required_fields": ["invoice_number", "disputed_amount_inr", "operator_ticket_ref"],
+      "deferred_fields": ["operator_ticket_ref"],
+      "field_mapping": {
+        "invoice_number": { "source": "canonical.identifiers.invoice_number" },
+        "disputed_amount_inr": { "source": "canonical.identifiers.amount_inr" },
+        "operator_ticket_ref": { "source": "injected.operator_ticket_ref" }
+      },
+      "evidence_policy": {
+        "allow": ["bill_pdf", "forensic_timeline"],
+        "deny": ["full_aadhaar", "other_bank_cards"]
+      },
+      "depends_on": [
+        { "org": "metro_telecom", "need": "ticket_ref", "as": "operator_ticket_ref" }
+      ],
+      "sla": {
+        "first_response_hours": 12,
+        "resolution_hours": 48,
+        "escalate_to": "trai_pg_portal",
+        "escalation_authority": "TRAI Centralized Public Grievance Escalation Desk"
+      },
+      "status_map": {
+        "FILED": "submitted",
+        "REVIEWING": "in_progress",
+        "RESOLVED": "resolved"
+      }
+    }
+  ]
+}

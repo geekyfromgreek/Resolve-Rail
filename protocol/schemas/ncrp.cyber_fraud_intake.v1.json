@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NcrpCyberFraudIntake",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "incident_category",
+    "amount_lost_inr",
+    "rrn",
+    "suspect_vpa",
+    "incident_timestamp",
+    "upi_app_ticket_ref",
+    "bank_ticket_ref"
+  ],
+  "properties": {
+    "incident_category": { "type": "string", "minLength": 3 },
+    "amount_lost_inr": { "type": "number", "minimum": 1 },
+    "rrn": { "type": "string", "pattern": "^[0-9]{12}$" },
+    "suspect_vpa": { "type": "string", "pattern": "^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+$" },
+    "incident_timestamp": { "type": "string", "minLength": 10 },
+    "upi_app_ticket_ref": { "type": "string", "minLength": 4 },
+    "bank_ticket_ref": { "type": "string", "minLength": 4 },
+    "timeline_summary": { "type": "string", "maxLength": 1500 }
+  }
+}

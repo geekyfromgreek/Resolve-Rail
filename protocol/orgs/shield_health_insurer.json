@@ -1,0 +1,54 @@
+{
+  "slug": "shield_health_insurer",
+  "pack_id": "healthtech_claim",
+  "name": "Shield Health Insurance (Demo)",
+  "domain": "healthtech_insurer",
+  "id_prefix": "SHD",
+  "sandbox_label": "Simulated Health Insurer Settlement Desk (Non-Production)",
+  "channels": [
+    { "type": "sandbox_api", "priority": 1 },
+    { "type": "email", "address": "claims-grievance@shieldhealth.example", "priority": 2 }
+  ],
+  "ticket_type": "insurer.claim_settlement.v1",
+  "schema": "schemas/insurer.claim_settlement.v1.json",
+  "triggers": {
+    "identifiers": ["policy_number", "claim_id"],
+    "issue_types": ["cashless_claim_hold"]
+  },
+  "required_fields": [
+    "policy_number",
+    "claim_id",
+    "settlement_amount_inr",
+    "tpa_preauth_ref",
+    "escalation_note"
+  ],
+  "deferred_fields": ["tpa_preauth_ref"],
+  "field_mapping": {
+    "policy_number": { "source": "canonical.identifiers.policy_number" },
+    "claim_id": { "source": "canonical.identifiers.claim_id" },
+    "settlement_amount_inr": { "source": "canonical.identifiers.amount_inr" },
+    "tpa_preauth_ref": { "source": "injected.tpa_preauth_ref" },
+    "escalation_note": { "source": "canonical.requested_outcome" }
+  },
+  "evidence_policy": {
+    "allow": ["preauth_form", "policy_schedule", "hospital_bill"],
+    "deny": ["raw_lab_images", "full_aadhaar", "personal_notes"]
+  },
+  "depends_on": [
+    { "org": "medlink_tpa", "need": "ticket_ref", "as": "tpa_preauth_ref" }
+  ],
+  "sla": {
+    "first_response_hours": 12,
+    "resolution_hours": 48,
+    "escalate_to": "insurance_ombudsman",
+    "escalation_authority": "Insurer Principal Grievance Officer and Bima Bharosa (IRDAI)"
+  },
+  "status_map": {
+    "LOGGED": "submitted",
+    "VALIDATING": "acknowledged",
+    "SETTLEMENT_REVIEW": "in_progress",
+    "INFO_REQUIRED": "needs_info",
+    "SETTLED": "resolved",
+    "REPUDIATED": "rejected"
+  }
+}

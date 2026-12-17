@@ -1,0 +1,58 @@
+{
+  "slug": "northfield_bank",
+  "pack_id": "fintech_upi",
+  "name": "Northfield Bank (Demo)",
+  "domain": "fintech_banking",
+  "id_prefix": "NFB",
+  "sandbox_label": "Simulated Remitter Bank Dispute Desk (Non-Production)",
+  "channels": [
+    { "type": "sandbox_api", "priority": 1 },
+    { "type": "email", "address": "disputes@northfield.example", "priority": 2 },
+    { "type": "secure_link", "priority": 3 }
+  ],
+  "ticket_type": "bank.upi_fraud_dispute.v1",
+  "schema": "schemas/bank.upi_fraud_dispute.v1.json",
+  "triggers": {
+    "identifiers": ["rrn", "account_last4"],
+    "issue_types": ["upi_debited_not_credited", "scam_transfer"]
+  },
+  "required_fields": [
+    "account_last4",
+    "rrn",
+    "amount",
+    "debit_date",
+    "dispute_type",
+    "upi_app_ticket_ref"
+  ],
+  "deferred_fields": ["upi_app_ticket_ref"],
+  "field_mapping": {
+    "account_last4": { "source": "canonical.identifiers.account_last4" },
+    "rrn": { "source": "canonical.identifiers.rrn" },
+    "amount": { "source": "canonical.identifiers.amount_inr" },
+    "debit_date": { "source": "canonical.identifiers.txn_timestamp" },
+    "dispute_type": { "source": "canonical.issue_type" },
+    "upi_app_ticket_ref": { "source": "injected.upi_app_ticket_ref" },
+    "freeze_requested": { "source": "literal", "default": true }
+  },
+  "evidence_policy": {
+    "allow": ["statement_extract", "payment_screenshot", "freeze_request"],
+    "deny": ["merchant_chat", "other_bank_cards", "full_aadhaar", "pan_card"]
+  },
+  "depends_on": [
+    { "org": "payeasy", "need": "ticket_ref", "as": "upi_app_ticket_ref" }
+  ],
+  "sla": {
+    "first_response_hours": 24,
+    "resolution_hours": 72,
+    "escalate_to": "nodal_officer",
+    "escalation_authority": "Northfield Principal Nodal Officer and RBI Integrated Ombudsman (CMS)"
+  },
+  "status_map": {
+    "OPEN": "submitted",
+    "ACKNOWLEDGED": "acknowledged",
+    "INVESTIGATING": "in_progress",
+    "AWAITING_CUSTOMER": "needs_info",
+    "REVERSED": "resolved",
+    "CLOSED_REJECTED": "rejected"
+  }
+}

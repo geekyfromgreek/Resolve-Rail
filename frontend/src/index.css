@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #F8F7F4;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F2EFE9;
+  --ink-primary: #141413;
+  --ink-secondary: #57534E;
+  --border-hairline: #E5E2DC;
+  --accent-primary: #C23B22;
+  --accent-primary-hover: #A6311B;
+  --target-size: 36px;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
+}
+
+html {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  overflow-wrap: break-word;
+}
+
+.font-serif-title {
+  font-family: 'Newsreader', Georgia, serif;
+  text-wrap: balance;
+}
+
+.font-mono-code {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+:where(button, select, input:not([type="checkbox"], [type="radio"]), [role="button"], a.touch-target) {
+  min-block-size: var(--target-size);
+}
+
+:where(a, code, pre) {
+  overflow-wrap: anywhere;
+}
+
+/* Native dialog scroll containment per Modern Web Guidance */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  max-width: min(92vw, 48rem);
+  max-height: 88dvh;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  padding: 0;
+}
+
+dialog::backdrop {
+  background: rgba(20, 20, 19, 0.45);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Restrained 150ms transitions only */
+.transition-subtle {
+  transition: opacity 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+/* Responsive @container table styling */
+.table-container {
+  container-type: inline-size;
+  overflow-x: auto;
+  max-inline-size: 100%;
+}

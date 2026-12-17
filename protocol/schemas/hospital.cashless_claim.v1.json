@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HospitalCashlessClaim",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "uhid",
+    "admission_date",
+    "discharge_summary_code",
+    "billed_amount_inr",
+    "hold_reason"
+  ],
+  "properties": {
+    "uhid": { "type": "string", "minLength": 4 },
+    "admission_date": { "type": "string", "minLength": 8 },
+    "discharge_summary_code": { "type": "string", "minLength": 3 },
+    "billed_amount_inr": { "type": "number", "minimum": 1 },
+    "hold_reason": { "type": "string", "minLength": 5, "maxLength": 1000 }
+  }
+}

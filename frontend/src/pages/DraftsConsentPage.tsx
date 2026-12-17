@@ -1,0 +1,414 @@
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Lock } from 'lucide-react';
+import { StepProgress } from '../components/StepProgress';
+import { api } from '../lib/api';
+import type { CaseDetail, TicketDraft } from '../types';
+
+export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string) => void }) {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const [caseData, setCaseData] = useState<CaseDetail | null>(null);
+  const [localFields, setLocalFields] = useState<Record<string, Record<string, string>>>({});
+  const [numericKeysByDraft, setNumericKeysByDraft] = useState<Record<string, Set<string>>>({});
+  const [mobileOrgSlug, setMobileOrgSlug] = useState<string>('');
+  const [relayPermitted, setRelayPermitted] = useState(true);
+  const [rawOpenMap, setRawOpenMap] = useState<Record<string, boolean>>({});
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const syncLocalStateFromCase = (c: CaseDetail) => {
+    setCaseData(c);
+    const nextLocal: Record<string, Record<string, string>> = {};
+    const nextNumKeys: Record<string, Set<string>> = {};
+    for (const d of c.drafts) {
+      nextLocal[d.id] = {};
+      nextNumKeys[d.id] = new Set<string>();
+      for (const [k, v] of Object.entries(d.payload)) {
+        nextLocal[d.id][k] = String(v ?? '');
+        if (typeof v === 'number' || ['amount_inr', 'amount', 'billed_amount_inr', 'requested_amount_inr', 'settlement_amount_inr', 'order_amount_inr', 'disputed_amount_inr', 'amount_lost_inr'].includes(k)) {
+          nextNumKeys[d.id].add(k);
+        }
+      }
+    }
+    setLocalFields(nextLocal);
+    setNumericKeysByDraft(nextNumKeys);
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!id) return;
+    onCaseActive(id);
+    api.getCase(id).then((c) => {
+      if (cancelled) return;
+      syncLocalStateFromCase(c);
+      if (c.drafts.length > 0) setMobileOrgSlug(c.drafts[0].org_slug);
+    }).catch((err) => {
+      if (!cancelled) setError(err.message);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [id, onCaseActive]);
+
+  const commitFieldEdit = async (draft: TicketDraft, key: string, rawVal: string) => {
+    const isNum = numericKeysByDraft[draft.id]?.has(key);
+    let parsed: unknown = rawVal;
+    if (isNum) {
+      const trimmed = rawVal.trim();
+      if (trimmed === '') {
+        parsed = '';
+      } else {
+        const num = Number(trimmed);
+        parsed = Number.isFinite(num) ? num : rawVal;
+      }
+    } else if (typeof draft.payload[key] === 'boolean') {
+      parsed = rawVal === 'true';
+    }
+    const nextPayload = { ...draft.payload, [key]: parsed };
+    try {
+      const updated = await api.patchDraft(draft.id, { payload: nextPayload });
+      syncLocalStateFromCase(updated);
+      setError(null);
+    } catch (err: any) {
+      setError(err.message);
+    }
+  };
+
+  const handleToggleEvidence = async (draft: TicketDraft, evId: string) => {
+    const exists = draft.selected_evidence.includes(evId);
+    const next = exists
+      ? draft.selected_evidence.filter((x) => x !== evId)
+      : [...draft.selected_evidence, evId];
+    try {
+      const updated = await api.patchDraft(draft.id, { selected_evidence: next });
+      setCaseData(updated);
+      setError(null);
+    } catch (err: any) {
+      setError(err.message);
+    }
+  };
+
+  const handleToggleIncluded = async (draft: TicketDraft) => {
+    try {
+      const updated = await api.patchDraft(draft.id, { included: !draft.included });
+      setCaseData(updated);
+      setError(null);
+    } catch (err: any) {
+      setError(err.message);
+    }
+  };
+
+  const handleDispatch = async () => {
+    if (!caseData) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await api.dispatchCase(caseData.id, caseData.authorizing_user, relayPermitted);
+      navigate(`/cases/${caseData.id}/track`);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!caseData) {
+    return (
+      <main className="mx-auto max-w-7xl px-4 py-10 text-sm text-[#57534E]">
+        {error ? <div className="text-[#C23B22]">{error}</div> : 'Loading ticket drafts...'}
+      </main>
+    );
+  }
+
+  const includedDrafts = caseData.drafts.filter((d) => d.included);
+  const allIncludedValid = includedDrafts.length > 0 && includedDrafts.every((d) => d.schema_valid);
+  const includedSlugs = new Set(includedDrafts.map((d) => d.org_slug));
+  const missingClosure = includedDrafts.some((d) => d.depends_on.some((dep) => !includedSlugs.has(dep.org)));
+  const canApprove = allIncludedValid && !missingClosure && !busy;
+
+  const renderDraftCard = (draft: TicketDraft) => {
+    const orgInfo = caseData.org_plan.find((p) => p.org_slug === draft.org_slug);
+    const showRaw = Boolean(rawOpenMap[draft.id]);
+
+    return (
+      <article
+        key={draft.id}
+        className={`rounded border bg-[#FFFFFF] flex flex-col justify-between ${
+          draft.included ? 'border-[#E5E2DC]' : 'border-[#E5E2DC] opacity-60'
+        }`}
+      >
+        <div className="p-4 space-y-4">
+          {/* Card Header */}
+          <div className="flex items-start justify-between gap-2 border-b border-[#E5E2DC] pb-3">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-sm font-semibold text-[#141413]">{orgInfo?.org_name || draft.org_slug}</h2>
+                <span className="font-mono-code text-[11px] rounded bg-[#F2EFE9] px-1.5 py-0.5 text-[#57534E]">
+                  Wave {draft.wave}
+                </span>
+              </div>
+              <div className="mt-1 font-mono-code text-[11px] text-[#57534E]">{draft.ticket_type}</div>
+            </div>
+            <div className="flex flex-col items-end gap-1.5 shrink-0">
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                  draft.schema_valid ? 'bg-[#EAF4EE] text-[#166534]' : 'bg-[#FCEAE6] text-[#9A2B17]'
+                }`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${draft.schema_valid ? 'bg-[#15803D]' : 'bg-[#C23B22]'}`}
+                  aria-hidden="true"
+                />
+                {draft.schema_valid ? 'Schema Valid' : 'Schema Invalid'}
+              </span>
+              <label className="inline-flex items-center gap-1.5 text-[11px] text-[#57534E] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={draft.included}
+                  onChange={() => handleToggleIncluded(draft)}
+                  className="accent-[#C23B22]"
+                />
+                <span>Include</span>
+              </label>
+            </div>
+          </div>
+
+          {!draft.schema_valid && draft.validation_errors.length > 0 && (
+            <div className="rounded border border-[#C23B22] bg-[#FCEAE6] p-2.5 text-xs text-[#9A2B17]">
+              <div className="font-semibold mb-1">Schema validation errors (dispatch blocked):</div>
+              <ul className="list-disc pl-4 space-y-0.5 font-mono-code text-[11px]">
+                {draft.validation_errors.map((err, i) => (
+                  <li key={i}>{err}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {draft.depends_on.length > 0 && (
+            <div className="rounded border border-[#E5E2DC] bg-[#F8F7F4] px-2.5 py-1.5 font-mono-code text-[11px] text-[#1E3A5F]">
+              Auto-injects at dispatch: {draft.depends_on.map((d) => `${d.as} <- ${d.org}`).join(', ')}
+            </div>
+          )}
+
+          {/* Inline Editable Payload Fields */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#57534E]">
+                Tailored Payload Fields
+              </span>
+              <button
+                type="button"
+                onClick={() => setRawOpenMap((m) => ({ ...m, [draft.id]: !showRaw }))}
+                className="font-mono-code text-[11px] text-[#57534E] underline hover:text-[#141413]"
+              >
+                {showRaw ? 'Hide Raw JSON' : 'Inspect JSON'}
+              </button>
+            </div>
+
+            {showRaw ? (
+              <pre className="max-h-60 overflow-auto rounded border border-[#E5E2DC] bg-[#F8F7F4] p-2.5 font-mono-code text-[11px] text-[#141413]">
+                {JSON.stringify(draft.payload, null, 2)}
+              </pre>
+            ) : (
+              <div className="space-y-2">
+                {Object.entries(draft.payload).map(([k, v]) => {
+                  const valStr = localFields[draft.id]?.[k] ?? String(v ?? '');
+                  return (
+                    <div key={k}>
+                      <label htmlFor={`${draft.id}-${k}`} className="block font-mono-code text-[11px] text-[#57534E] mb-0.5">
+                        {k}
+                      </label>
+                      <input
+                        id={`${draft.id}-${k}`}
+                        type="text"
+                        value={valStr}
+                        onChange={(e) => {
+                          const next = e.target.value;
+                          setLocalFields((prev) => ({
+                            ...prev,
+                            [draft.id]: { ...(prev[draft.id] || {}), [k]: next },
+                          }));
+                        }}
+                        onBlur={(e) => commitFieldEdit(draft, k, e.target.value)}
+                        className="w-full rounded border border-[#E5E2DC] bg-[#F8F7F4] px-2.5 py-1.5 font-mono-code text-xs text-[#141413] tabular-nums focus:border-[#141413] focus:bg-[#FFFFFF] focus:outline-none"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Selective Disclosure Evidence Controls */}
+          <div className="space-y-2 border-t border-[#E5E2DC] pt-3">
+            <div className="text-xs font-semibold uppercase tracking-wider text-[#57534E]">
+              Permitted Evidence ({draft.selected_evidence.length}/{draft.allowed_evidence.length})
+            </div>
+            {draft.allowed_evidence.length === 0 ? (
+              <p className="text-xs text-[#57534E]">No attachments permitted by this org profile.</p>
+            ) : (
+              <div className="space-y-1.5">
+                {draft.allowed_evidence.map((ev) => {
+                  const checked = draft.selected_evidence.includes(ev.id);
+                  return (
+                    <label
+                      key={ev.id}
+                      className="flex items-start justify-between gap-2 rounded border border-[#E5E2DC] bg-[#F8F7F4] px-2.5 py-2 text-xs cursor-pointer"
+                    >
+                      <div className="flex items-start gap-2 min-w-0">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => handleToggleEvidence(draft, ev.id)}
+                          className="mt-0.5 accent-[#C23B22]"
+                        />
+                        <div className="min-w-0">
+                          <div className="font-mono-code text-[#141413] truncate">{ev.filename}</div>
+                          <div className="text-[11px] text-[#57534E]">{ev.category}</div>
+                        </div>
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+
+            {draft.withheld_evidence.length > 0 && (
+              <div className="pt-2 space-y-1.5">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[#9A2B17]">
+                  Withheld from this organization ({draft.withheld_evidence.length})
+                </div>
+                {draft.withheld_evidence.map((ev) => (
+                  <div
+                    key={ev.id}
+                    className="flex items-start gap-2 rounded border border-[#E5E2DC] bg-[#FAF9F7] px-2.5 py-2 text-xs text-[#57534E]"
+                  >
+                    <Lock className="h-3.5 w-3.5 mt-0.5 shrink-0 text-[#9A2B17]" aria-hidden="true" />
+                    <div className="min-w-0">
+                      <div className="font-mono-code text-[#141413] line-through truncate">{ev.filename}</div>
+                      <div className="text-[11px] text-[#9A2B17]">{ev.withheld_reason}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="border-t border-[#E5E2DC] bg-[#F8F7F4] px-4 py-2.5 text-[11px] text-[#57534E] leading-relaxed">
+          {draft.delegation_statement}
+        </div>
+      </article>
+    );
+  };
+
+  return (
+    <>
+      <StepProgress caseId={caseData.id} currentStep="drafts" status={caseData.status} />
+      <main className="mx-auto max-w-7xl px-4 py-7 pb-28 sm:px-6 lg:pb-10 space-y-6">
+        <div className="border-b border-[#E5E2DC] pb-5">
+          <p className="font-mono-code text-[11px] uppercase tracking-wider text-[#57534E]">
+            Stage 4 & 5: Selective Disclosure & Consent Gate
+          </p>
+          <h1 className="font-serif-title mt-1 text-2xl sm:text-3xl font-medium text-[#141413]">
+            Review Drafts Before Sending
+          </h1>
+          <p className="mt-1.5 max-w-3xl text-sm text-[#57534E]">
+            One confirmed problem fans out into separate schema-validated payloads. Denied documents are blocked by each organization profile and never leave your boundary.
+          </p>
+        </div>
+
+        {error && (
+          <div role="alert" className="rounded border border-[#C23B22] bg-[#FCEAE6] px-4 py-2.5 text-xs text-[#9A2B17]">
+            {error}
+          </div>
+        )}
+
+        {missingClosure && (
+          <div role="alert" className="rounded border border-[#C23B22] bg-[#FCEAE6] px-4 py-2.5 text-xs text-[#9A2B17]">
+            Dependency closure error: a selected dependent organization requires its parent Wave 1 organization to remain included.
+          </div>
+        )}
+
+        {/* Mobile Segmented Organization Switcher (< 768px) */}
+        <div className="md:hidden space-y-4">
+          <div className="flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Organization Drafts">
+            {caseData.drafts.map((d) => {
+              const active = d.org_slug === mobileOrgSlug;
+              const orgName = caseData.org_plan.find((p) => p.org_slug === d.org_slug)?.org_name || d.org_slug;
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setMobileOrgSlug(d.org_slug)}
+                  className={`shrink-0 rounded border px-3 py-2 text-xs font-medium transition-subtle ${
+                    active
+                      ? 'border-[#C23B22] bg-[#FFFFFF] text-[#C23B22]'
+                      : 'border-[#E5E2DC] bg-[#F8F7F4] text-[#57534E]'
+                  }`}
+                >
+                  {orgName.replace(' (Demo)', '')}
+                </button>
+              );
+            })}
+          </div>
+          {caseData.drafts.filter((d) => d.org_slug === mobileOrgSlug).map(renderDraftCard)}
+        </div>
+
+        {/* Tablet (2-col) & Desktop (3-col side-by-side) Comparison */}
+        <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
+          {caseData.drafts.map(renderDraftCard)}
+        </div>
+
+        {/* Desktop Consent Footer */}
+        <section className="hidden md:flex items-center justify-between gap-4 rounded border border-[#E5E2DC] bg-[#FFFFFF] p-5">
+          <label className="flex items-start gap-2.5 text-xs text-[#141413] cursor-pointer max-w-2xl">
+            <input
+              type="checkbox"
+              checked={relayPermitted}
+              onChange={(e) => setRelayPermitted(e.target.checked)}
+              className="mt-0.5 accent-[#C23B22]"
+            />
+            <span>
+              <strong>Allow cross-org reference &amp; clarification relay:</strong> Permit ResolveRail to inject Wave 1 ticket reference IDs into dependent Wave 2/3 payloads and relay my unified answers to requesting organizations.
+            </span>
+          </label>
+          <button
+            type="button"
+            disabled={!canApprove}
+            onClick={handleDispatch}
+            className="shrink-0 rounded bg-[#C23B22] px-6 py-2.5 text-sm font-medium text-[#FFFFFF] hover:bg-[#A6311B] transition-subtle disabled:opacity-50"
+          >
+            {busy ? 'Dispatching Waves...' : `Approve & Dispatch (${includedDrafts.length})`}
+          </button>
+        </section>
+
+        {/* Mobile Sticky Bottom Approval Bar */}
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[#E5E2DC] bg-[#FFFFFF] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] md:hidden">
+          <div className="flex items-center justify-between gap-3">
+            <label className="flex items-center gap-2 text-xs text-[#141413]">
+              <input
+                type="checkbox"
+                checked={relayPermitted}
+                onChange={(e) => setRelayPermitted(e.target.checked)}
+                className="accent-[#C23B22]"
+              />
+              <span>Relay refs</span>
+            </label>
+            <button
+              type="button"
+              disabled={!canApprove}
+              onClick={handleDispatch}
+              className="flex-1 rounded bg-[#C23B22] px-4 py-2.5 text-sm font-medium text-[#FFFFFF] disabled:opacity-50"
+            >
+              {busy ? 'Dispatching...' : `Approve & Dispatch (${includedDrafts.length})`}
+            </button>
+          </div>
+        </div>
+      </main>
+    </>
+  );
+}

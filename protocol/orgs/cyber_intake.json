@@ -1,0 +1,61 @@
+{
+  "slug": "cyber_intake",
+  "pack_id": "fintech_upi",
+  "name": "Cybercrime / NCRP Intake (Demo)",
+  "domain": "cyber_forensics",
+  "id_prefix": "NCRP",
+  "sandbox_label": "Simulated National Cybercrime Reporting Desk (Non-Production)",
+  "channels": [
+    { "type": "sandbox_api", "priority": 1 },
+    { "type": "email", "address": "cybercell-intake@ncrp.example", "priority": 2 },
+    { "type": "secure_link", "priority": 3 }
+  ],
+  "ticket_type": "ncrp.cyber_fraud_intake.v1",
+  "schema": "schemas/ncrp.cyber_fraud_intake.v1.json",
+  "triggers": {
+    "identifiers": ["rrn", "vpa"],
+    "issue_types": ["scam_transfer"]
+  },
+  "required_fields": [
+    "incident_category",
+    "amount_lost_inr",
+    "rrn",
+    "suspect_vpa",
+    "incident_timestamp",
+    "upi_app_ticket_ref",
+    "bank_ticket_ref"
+  ],
+  "deferred_fields": ["upi_app_ticket_ref", "bank_ticket_ref"],
+  "field_mapping": {
+    "incident_category": { "source": "literal", "default": "online_financial_fraud_upi" },
+    "amount_lost_inr": { "source": "canonical.identifiers.amount_inr" },
+    "rrn": { "source": "canonical.identifiers.rrn" },
+    "suspect_vpa": { "source": "canonical.identifiers.vpa" },
+    "incident_timestamp": { "source": "canonical.identifiers.txn_timestamp" },
+    "upi_app_ticket_ref": { "source": "injected.upi_app_ticket_ref" },
+    "bank_ticket_ref": { "source": "injected.bank_ticket_ref" },
+    "timeline_summary": { "source": "canonical.problem_summary" }
+  },
+  "evidence_policy": {
+    "allow": ["forensic_timeline", "payment_screenshot", "statement_extract", "sha256_evidence_pack"],
+    "deny": ["full_aadhaar", "unrelated_personal_chats", "other_bank_cards"]
+  },
+  "depends_on": [
+    { "org": "payeasy", "need": "ticket_ref", "as": "upi_app_ticket_ref" },
+    { "org": "northfield_bank", "need": "ticket_ref", "as": "bank_ticket_ref" }
+  ],
+  "sla": {
+    "first_response_hours": 6,
+    "resolution_hours": 48,
+    "escalate_to": "state_cyber_nodal",
+    "escalation_authority": "State Cyber Crime Nodal Officer (1930 Golden-Hour Desk)"
+  },
+  "status_map": {
+    "FILED": "submitted",
+    "LIEN_MARKED": "acknowledged",
+    "TRACING_MULE": "in_progress",
+    "CLARIFICATION_NEEDED": "needs_info",
+    "FROZEN_RECOVERED": "resolved",
+    "CLOSED": "rejected"
+  }
+}

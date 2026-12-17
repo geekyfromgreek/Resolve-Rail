@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PayEasyUpiDispute",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "upi_txn_id",
+    "payer_vpa",
+    "payee_vpa",
+    "amount_inr",
+    "txn_timestamp",
+    "dispute_reason"
+  ],
+  "properties": {
+    "upi_txn_id": { "type": "string", "minLength": 6, "maxLength": 64 },
+    "payer_vpa": { "type": "string", "pattern": "^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+$" },
+    "payee_vpa": { "type": "string", "pattern": "^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+$" },
+    "amount_inr": { "type": "number", "minimum": 1 },
+    "txn_timestamp": { "type": "string", "minLength": 10 },
+    "dispute_reason": { "type": "string", "enum": ["upi_debited_not_credited", "scam_transfer"] },
+    "summary": { "type": "string", "maxLength": 1000 }
+  }
+}

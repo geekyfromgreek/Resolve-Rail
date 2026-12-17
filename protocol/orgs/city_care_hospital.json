@@ -1,0 +1,52 @@
+{
+  "slug": "city_care_hospital",
+  "pack_id": "healthtech_claim",
+  "name": "City Care Hospital Billing (Demo)",
+  "domain": "healthtech_provider",
+  "id_prefix": "HOSP",
+  "sandbox_label": "Simulated Hospital Cashless Desk (Non-Production)",
+  "channels": [
+    { "type": "sandbox_api", "priority": 1 },
+    { "type": "secure_link", "priority": 2 }
+  ],
+  "ticket_type": "hospital.cashless_claim.v1",
+  "schema": "schemas/hospital.cashless_claim.v1.json",
+  "triggers": {
+    "identifiers": ["uhid", "claim_id"],
+    "issue_types": ["cashless_claim_hold"]
+  },
+  "required_fields": [
+    "uhid",
+    "admission_date",
+    "discharge_summary_code",
+    "billed_amount_inr",
+    "hold_reason"
+  ],
+  "deferred_fields": [],
+  "field_mapping": {
+    "uhid": { "source": "canonical.identifiers.uhid" },
+    "admission_date": { "source": "canonical.identifiers.admission_date" },
+    "discharge_summary_code": { "source": "canonical.identifiers.icd_code", "default": "ICD-10-K80.2" },
+    "billed_amount_inr": { "source": "canonical.identifiers.amount_inr" },
+    "hold_reason": { "source": "canonical.problem_summary" }
+  },
+  "evidence_policy": {
+    "allow": ["discharge_summary", "hospital_bill", "lab_reports"],
+    "deny": ["policy_kyc_pan", "full_aadhaar", "bank_statement"]
+  },
+  "depends_on": [],
+  "sla": {
+    "first_response_hours": 6,
+    "resolution_hours": 24,
+    "escalate_to": "medical_superintendent",
+    "escalation_authority": "Hospital Medical Superintendent and Insurance Desk Lead"
+  },
+  "status_map": {
+    "DESK_LOGGED": "submitted",
+    "PACKET_VERIFIED": "acknowledged",
+    "QUERY_PREPARED": "in_progress",
+    "DOCS_NEEDED": "needs_info",
+    "CLEARED": "resolved",
+    "DENIED": "rejected"
+  }
+}

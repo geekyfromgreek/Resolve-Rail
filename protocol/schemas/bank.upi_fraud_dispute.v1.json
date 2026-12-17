@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NorthfieldBankUpiFraudDispute",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "account_last4",
+    "rrn",
+    "amount",
+    "debit_date",
+    "dispute_type",
+    "upi_app_ticket_ref"
+  ],
+  "properties": {
+    "account_last4": { "type": "string", "pattern": "^[0-9]{4}$" },
+    "rrn": { "type": "string", "pattern": "^[0-9]{12}$" },
+    "amount": { "type": "number", "minimum": 1 },
+    "debit_date": { "type": "string", "minLength": 10 },
+    "dispute_type": { "type": "string", "enum": ["upi_debited_not_credited", "scam_transfer"] },
+    "upi_app_ticket_ref": { "type": "string", "minLength": 4 },
+    "freeze_requested": { "type": "boolean" }
+  }
+}
