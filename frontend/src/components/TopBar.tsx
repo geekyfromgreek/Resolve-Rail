@@ -153,19 +153,36 @@ export function TopBar({ activeCaseId }: { activeCaseId?: string }) {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-[#2A2926] bg-[#1E1E1C] px-4 py-3 flex flex-col gap-2 md:hidden">
-          <Link to="/" onClick={() => setMobileOpen(false)} className="touch-target flex items-center text-sm font-medium text-[#F8F7F4]">
-            New Case Intake
-          </Link>
-          <Link to="/profiles" onClick={() => setMobileOpen(false)} className="touch-target flex items-center text-sm font-medium text-[#F8F7F4]">
-            Org Profiles &amp; Hot-Swap
-          </Link>
-          <Link to="/telemetry" onClick={() => setMobileOpen(false)} className="touch-target flex items-center text-sm font-medium text-[#F8F7F4]">
-            DPDP Aggregated Telemetry
-          </Link>
-          <Link to="/logs/outbound" onClick={() => setMobileOpen(false)} className="touch-target flex items-center text-sm font-medium text-[#F8F7F4]">
-            Outbound Mail &amp; Webhook Log
-          </Link>
+        <div className="border-t border-[#2A2926] bg-[#181816] px-4 py-3.5 flex flex-col gap-2 md:hidden animate-slide-down">
+          {[
+            { to: '/', label: 'New Case Intake', tag: 'Step 1' },
+            { to: '/profiles', label: 'Org Profiles & Hot-Swap', tag: 'Protocol' },
+            { to: '/telemetry', label: 'DPDP Aggregated Telemetry', tag: 'k >= 5' },
+            { to: '/logs/outbound', label: 'Outbound Mail & Webhook Log', tag: 'Relay' },
+          ].map((item) => {
+            const active = location.pathname === item.to;
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                onClick={() => setMobileOpen(false)}
+                className={`touch-target flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-sm font-medium transition-all duration-150 ${
+                  active
+                    ? 'border-[#C23B22]/60 bg-[#262522] text-[#FFFFFF]'
+                    : 'border-[#2E2D29] bg-[#201F1D] text-[#E7E5E4] hover:border-[#44403C]'
+                }`}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${active ? 'bg-[#C23B22]' : 'bg-[#57534E]'}`}
+                    aria-hidden="true"
+                  />
+                  {item.label}
+                </span>
+                <span className="font-mono-code text-[11px] text-[#A8A29E]">{item.tag}</span>
+              </Link>
+            );
+          })}
         </div>
       )}
     </header>

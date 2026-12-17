@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Paperclip, X } from 'lucide-react';
+import { Eye, Paperclip, X } from 'lucide-react';
 import { GlassActionButton, GlassCard, GlassTabs } from '@/components/liquid-glass';
+import { DocumentPreviewModal } from '../components/DocumentPreviewModal';
 import { api } from '../lib/api';
 import { humanCategoryLabel } from '../lib/labels';
 import type { ScenarioFixture } from '../types';
@@ -20,6 +21,10 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [useCachedAi, setUseCachedAi] = useState(true);
+  const [previewDoc, setPreviewDoc] = useState<{
+    filename: string;
+    category: string;
+  } | null>(null);
 
   useEffect(() => {
     api.listScenarios().then((res) => {
@@ -158,7 +163,7 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
         {/* Plain-English 3-Step Flow Bar (Liquid Glass Refraction) */}
         <GlassCard
           tint={0.76}
-          blur={4}
+          blur={1}
           className="rounded-2xl border border-black/10 p-3.5 text-xs animate-rise-delay-1"
         >
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
@@ -194,7 +199,7 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
               <GlassCard
                 key={sc.id}
                 tint={active ? 0.92 : 0.72}
-                blur={3}
+                blur={1}
                 onClick={() => applyScenario(sc)}
                 role="button"
                 tabIndex={0}
@@ -223,7 +228,7 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
         </div>
       </section>
 
-      <GlassCard tint={0.88} blur={3} className="rounded-2xl border border-black/10 border-t-2 border-t-[#141413] animate-rise-delay-3">
+      <GlassCard tint={0.88} blur={1} className="rounded-2xl border border-black/10 border-t-2 border-t-[#141413] animate-rise-delay-3">
       <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[#E5E2DC] pb-4">
           <div className="flex flex-wrap items-center gap-2.5">
@@ -313,38 +318,64 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
             </div>
 
             {(sampleAttachments.length > 0 || uploadedFiles.length > 0) && (
-              <ul className="mt-3 space-y-1.5 border-t border-[#D8D3C8] pt-3">
+              <ul className="mt-3 space-y-2 border-t border-[#D8D3C8] pt-3">
                 {sampleAttachments.map((att, i) => (
-                  <li key={`${att.filename}-${i}`} className="flex items-center justify-between gap-2 text-xs">
-                    <div className="flex flex-wrap items-center gap-2 min-w-0">
-                      <span className="font-mono-code font-medium text-[#141413] truncate">{att.filename}</span>
-                      <span className="rounded bg-[#FFFFFF] border border-[#D8D3C8] px-2 py-0.5 text-[11px] font-medium text-[#44403C]">
+                  <li
+                    key={`${att.filename}-${i}`}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-[#E5E2DC] bg-[#FFFFFF]/90 px-3 py-2 text-xs transition-all duration-150 hover:border-[#141413]/40 hover:shadow-sm"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setPreviewDoc({ filename: att.filename, category: att.category })}
+                      className="flex flex-1 flex-wrap items-center gap-2 min-w-0 text-left cursor-pointer"
+                    >
+                      <span className="font-mono-code font-medium text-[#141413] truncate hover:text-[#C23B22] transition-colors">
+                        {att.filename}
+                      </span>
+                      <span className="rounded-md bg-[#F8F7F4] border border-[#D8D3C8] px-2 py-0.5 text-[11px] font-medium text-[#44403C]">
                         {humanCategoryLabel(att.category)}
                       </span>
-                    </div>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#EFECE5] px-2 py-0.5 text-[10px] font-semibold text-[#141413]">
+                        <Eye className="h-3 w-3" aria-hidden="true" />
+                        Preview
+                      </span>
+                    </button>
                     <button
                       type="button"
                       aria-label={`Remove ${att.filename}`}
                       onClick={() => setSampleAttachments((prev) => prev.filter((_, idx) => idx !== i))}
-                      className="text-[#57534E] hover:text-[#C23B22] p-1"
+                      className="text-[#57534E] hover:text-[#C23B22] p-1.5 rounded-md hover:bg-[#FCEAE6] transition-colors"
                     >
                       <X className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </li>
                 ))}
                 {uploadedFiles.map((f, i) => (
-                  <li key={`${f.name}-${i}`} className="flex items-center justify-between gap-2 text-xs">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="font-mono-code font-medium text-[#141413] truncate">{f.name}</span>
+                  <li
+                    key={`${f.name}-${i}`}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-[#E5E2DC] bg-[#FFFFFF]/90 px-3 py-2 text-xs transition-all duration-150 hover:border-[#141413]/40"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setPreviewDoc({ filename: f.name, category: 'uploaded_document' })}
+                      className="flex flex-1 items-center gap-2 min-w-0 text-left cursor-pointer"
+                    >
+                      <span className="font-mono-code font-medium text-[#141413] truncate hover:text-[#C23B22] transition-colors">
+                        {f.name}
+                      </span>
                       <span className="font-mono-code text-[11px] text-[#57534E] tabular-nums">
                         {(f.size / 1024).toFixed(1)} KB
                       </span>
-                    </div>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#EFECE5] px-2 py-0.5 text-[10px] font-semibold text-[#141413]">
+                        <Eye className="h-3 w-3" aria-hidden="true" />
+                        Preview
+                      </span>
+                    </button>
                     <button
                       type="button"
                       aria-label={`Remove ${f.name}`}
                       onClick={() => setUploadedFiles((prev) => prev.filter((_, idx) => idx !== i))}
-                      className="text-[#57534E] hover:text-[#C23B22] p-1"
+                      className="text-[#57534E] hover:text-[#C23B22] p-1.5 rounded-md hover:bg-[#FCEAE6] transition-colors"
                     >
                       <X className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -394,6 +425,7 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
         </div>
       </form>
       </GlassCard>
+      <DocumentPreviewModal doc={previewDoc} onClose={() => setPreviewDoc(null)} />
     </main>
   );
 }

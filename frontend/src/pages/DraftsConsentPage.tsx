@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Lock } from 'lucide-react';
+import { Eye, Lock } from 'lucide-react';
 import { Checkbox, GlassCard, GlassSlideToConfirm, GlassTabs } from '@/components/liquid-glass';
+import { DocumentPreviewModal } from '../components/DocumentPreviewModal';
 import { StepProgress } from '../components/StepProgress';
 import { api } from '../lib/api';
 import { humanCategoryLabel, humanFieldLabel } from '../lib/labels';
@@ -18,6 +19,12 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
   const [rawOpenMap, setRawOpenMap] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [previewDoc, setPreviewDoc] = useState<{
+    filename: string;
+    category: string;
+    blocked?: boolean;
+    policyNote?: string;
+  } | null>(null);
 
   const syncLocalStateFromCase = (c: CaseDetail) => {
     setCaseData(c);
@@ -146,7 +153,7 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
       <GlassCard
         key={draft.id}
         tint={0.88}
-        blur={3}
+        blur={1}
         className={`rounded-2xl border border-t-4 ${waveTopBorder} flex flex-col justify-between animate-rise ${
           draft.included ? 'border-black/10' : 'border-black/10 opacity-60'
         }`}
@@ -276,11 +283,11 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
                 {draft.allowed_evidence.map((ev) => {
                   const checked = draft.selected_evidence.includes(ev.id);
                   return (
-                    <label
+                    <div
                       key={ev.id}
-                      className="flex items-start justify-between gap-2 rounded border border-[#D8D3C8] bg-[#F8F7F4] px-2.5 py-2 text-xs cursor-pointer hover:bg-[#EFECE5]"
+                      className="flex items-center justify-between gap-2 rounded-lg border border-[#D8D3C8] bg-[#F8F7F4] px-2.5 py-2 text-xs hover:bg-[#EFECE5] transition-colors"
                     >
-                      <div className="flex items-start gap-2 min-w-0">
+                      <label className="flex flex-1 items-start gap-2 min-w-0 cursor-pointer">
                         <input
                           type="checkbox"
                           checked={checked}
@@ -291,8 +298,16 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
                           <div className="font-medium text-[#141413]">{humanCategoryLabel(ev.category)}</div>
                           <div className="font-mono-code text-[11px] text-[#57534E] truncate">{ev.filename}</div>
                         </div>
-                      </div>
-                    </label>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setPreviewDoc({ filename: ev.filename, category: ev.category })}
+                        className="shrink-0 inline-flex items-center gap-1 rounded-full bg-[#FFFFFF] border border-[#D8D3C8] px-2 py-0.5 text-[10px] font-semibold text-[#141413] hover:border-[#141413] transition-colors"
+                      >
+                        <Eye className="h-3 w-3" aria-hidden="true" />
+                        View
+                      </button>
+                    </div>
                   );
                 })}
               </div>
@@ -304,16 +319,31 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
                   Withheld from this organization ({draft.withheld_evidence.length})
                 </div>
                 {draft.withheld_evidence.map((ev) => (
-                  <div
+                  <button
                     key={ev.id}
-                    className="flex items-start gap-2 rounded border border-[#E6B8AF] bg-[#FDF2F0] px-2.5 py-2 text-xs text-[#57534E]"
+                    type="button"
+                    onClick={() =>
+                      setPreviewDoc({
+                        filename: ev.filename,
+                        category: ev.category,
+                        blocked: true,
+                        policyNote: ev.withheld_reason,
+                      })
+                    }
+                    className="w-full text-left flex items-center justify-between gap-2 rounded-lg border border-[#E6B8AF] bg-[#FDF2F0] px-2.5 py-2 text-xs text-[#57534E] hover:border-[#C23B22] transition-colors cursor-pointer"
                   >
-                    <Lock className="h-3.5 w-3.5 mt-0.5 shrink-0 text-[#C23B22]" aria-hidden="true" />
-                    <div className="min-w-0">
-                      <div className="font-mono-code text-[#141413] line-through truncate">{ev.filename}</div>
-                      <div className="text-[11px] font-medium text-[#9A2B17]">{ev.withheld_reason}</div>
+                    <div className="flex items-start gap-2 min-w-0">
+                      <Lock className="h-3.5 w-3.5 mt-0.5 shrink-0 text-[#C23B22]" aria-hidden="true" />
+                      <div className="min-w-0">
+                        <div className="font-mono-code text-[#141413] line-through truncate">{ev.filename}</div>
+                        <div className="text-[11px] font-medium text-[#9A2B17]">{ev.withheld_reason}</div>
+                      </div>
                     </div>
-                  </div>
+                    <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-[#FFFFFF]/80 border border-[#E6B8AF] px-2 py-0.5 text-[10px] font-semibold text-[#9A2B17]">
+                      <Eye className="h-3 w-3" aria-hidden="true" />
+                      View
+                    </span>
+                  </button>
                 ))}
               </div>
             )}
@@ -380,7 +410,7 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
         </div>
 
         {/* Desktop Consent Footer (Liquid Glass Card + SlideToConfirm) */}
-        <GlassCard tint={0.92} blur={4} className="hidden md:flex items-center justify-between gap-6 rounded-2xl border-2 border-[#141413] p-5 text-[#141413] animate-rise">
+        <GlassCard tint={0.92} blur={1} className="hidden md:flex items-center justify-between gap-6 rounded-2xl border-2 border-[#141413] p-5 text-[#141413] animate-rise">
           <div className="flex items-start gap-2.5 max-w-xl">
             <Checkbox
               size="sm"
@@ -457,6 +487,7 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
           </div>
         </div>
       </main>
+      <DocumentPreviewModal doc={previewDoc} onClose={() => setPreviewDoc(null)} />
     </>
   );
 }

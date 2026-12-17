@@ -168,7 +168,7 @@ export function TrackerPage({ onCaseActive }: { onCaseActive: (id: string) => vo
 
         {/* Calm Operational Guide for Presenters & First-Time Users */}
         {openQuestions.length === 0 && draftEscalations.length === 0 && caseData.tickets.length > 0 && (
-          <GlassCard tint={0.82} blur={3} className="rounded-2xl border border-black/10 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs animate-rise">
+          <GlassCard tint={0.82} blur={1} className="rounded-2xl border border-black/10 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs animate-rise">
             <span className="text-[#44403C]">
               <strong className="text-[#141413]">Live Sandbox Loop:</strong> Open an organization console (for example{' '}
               <Link to={`/sandbox/${caseData.tickets[0].org_slug}`} className="font-semibold text-[#C23B22] underline">
@@ -268,7 +268,7 @@ export function TrackerPage({ onCaseActive }: { onCaseActive: (id: string) => vo
         )}
 
         {/* Desktop Ticket Matrix Table */}
-        <GlassCard tint={0.9} blur={3} className="hidden md:block rounded-2xl border border-black/10 table-container overflow-hidden animate-rise-delay-1">
+        <GlassCard tint={0.9} blur={1} className="hidden md:block rounded-2xl border border-black/10 table-container overflow-hidden animate-rise-delay-1">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-[#141413] text-[11px] font-semibold uppercase tracking-wider text-[#F8F7F4]">
@@ -353,7 +353,7 @@ export function TrackerPage({ onCaseActive }: { onCaseActive: (id: string) => vo
           {caseData.tickets.map((t) => {
             const injectedKeys = Object.entries(t.payload).filter(([k]) => k.endsWith('_ref'));
             return (
-              <GlassCard key={t.id} tint={0.88} blur={3} className="rounded-2xl border border-black/10 p-4 space-y-2.5 animate-rise">
+              <GlassCard key={t.id} tint={0.88} blur={1} className="rounded-2xl border border-black/10 p-4 space-y-2.5 animate-rise">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="text-sm font-semibold text-[#141413]">{t.org_name}</div>

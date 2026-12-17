@@ -133,7 +133,7 @@ export function OrgProfilesPage() {
         {packs.map((p) => {
           const alreadyLoaded = p.org_slugs.every((slug: string) => orgs.some((o) => o.slug === slug));
           return (
-            <GlassCard key={p.pack_id} tint={0.86} blur={3} className="rounded-2xl border border-black/10 p-4 flex flex-col justify-between gap-3 animate-rise">
+            <GlassCard key={p.pack_id} tint={0.86} blur={1} className="rounded-2xl border border-black/10 p-4 flex flex-col justify-between gap-3 animate-rise">
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-sm font-semibold text-[#141413]">{p.pack_name}</h2>

@@ -84,7 +84,7 @@ export function ResolvedPage({ onCaseActive }: { onCaseActive: (id: string) => v
               <GlassCounter value={orgCount} /> orgs, <GlassCounter value={1} /> submission, <GlassCounter value={0} /> retellings
             </div>
           </GlassCard>
-          <GlassCard tint={0.86} blur={3} className="rounded-2xl border border-black/10 border-t-2 border-t-[#15803D] p-4">
+          <GlassCard tint={0.86} blur={1} className="rounded-2xl border border-black/10 border-t-2 border-t-[#15803D] p-4">
             <div className="text-xs text-[#57534E]">Ledger Integrity Status</div>
             <div className="mt-1 font-mono-code text-lg font-semibold text-[#141413] tabular-nums">
               {caseData.ledger_verification.valid
@@ -92,7 +92,7 @@ export function ResolvedPage({ onCaseActive }: { onCaseActive: (id: string) => v
                 : `Broken at #${caseData.ledger_verification.broken_at_seq}`}
             </div>
           </GlassCard>
-          <GlassCard tint={0.86} blur={3} className="rounded-2xl border border-black/10 border-t-2 border-t-[#1E3A5F] p-4">
+          <GlassCard tint={0.86} blur={1} className="rounded-2xl border border-black/10 border-t-2 border-t-[#1E3A5F] p-4">
             <div className="text-xs text-[#57534E]">Tail SHA-256 Fingerprint</div>
             <div className="mt-1 font-mono-code text-xs text-[#141413] truncate">
               {caseData.ledger_verification.tail_hash}
