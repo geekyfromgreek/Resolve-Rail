@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Paperclip, X } from 'lucide-react';
-import { GlassActionButton, GlassTabs } from '@/components/liquid-glass';
+import { GlassActionButton, GlassCard, GlassTabs } from '@/components/liquid-glass';
 import { api } from '../lib/api';
 import { humanCategoryLabel } from '../lib/labels';
 import type { ScenarioFixture } from '../types';
@@ -104,7 +104,7 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-      <div className="mb-7 space-y-5 border-b border-[#D8D3C8] pb-6">
+      <div className="mb-7 space-y-5 border-b border-[#D8D3C8] pb-6 animate-rise">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-8">
             <div className="flex flex-wrap items-center gap-2.5">
@@ -122,52 +122,64 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
               Explain what happened in your own words. ResolveRail masks sensitive IDs locally, prepares a tailored ticket for each organization, and asks for your approval before anything is sent.
             </p>
           </div>
-          <div className="lg:col-span-4 rounded-md border border-[#141413] bg-[#141413] p-4 text-[#F8F7F4]">
-            <div className="flex items-center justify-between border-b border-[#2F2E2A] pb-2">
-              <span className="font-mono-code text-[11px] uppercase tracking-wider text-[#D6D3CD]">
-                System Mode
-              </span>
-              <span className="inline-flex items-center gap-1.5 font-mono-code text-[11px] text-[#FFFFFF]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#C23B22]" aria-hidden="true" />
-                {useCachedAi ? 'Offline Ready' : 'Live LLM'}
-              </span>
-            </div>
-            <div className="mt-2.5 grid grid-cols-3 gap-2 font-mono-code text-[11px] tabular-nums">
-              <div>
-                <div className="text-[#A8A29E]">Privacy</div>
-                <div className="font-semibold text-[#FFFFFF]">Local Mask</div>
+          <div className="lg:col-span-4 relative">
+            <GlassCard
+              material="tinted"
+              className="rounded-2xl bg-[#141413]/92 p-4 text-[#F8F7F4] border border-white/15"
+              optics={{ borderColor: '#ffffff', borderAlpha: 0.25 }}
+            >
+              <div className="flex items-center justify-between border-b border-white/15 pb-2">
+                <span className="font-mono-code text-[11px] uppercase tracking-wider text-[#D6D3CD]">
+                  System Mode
+                </span>
+                <span className="inline-flex items-center gap-1.5 font-mono-code text-[11px] text-[#FFFFFF]">
+                  <span className="h-2 w-2 rounded-full bg-[#C23B22] animate-dot-pulse" aria-hidden="true" />
+                  {useCachedAi ? 'Offline Ready' : 'Live LLM'}
+                </span>
               </div>
-              <div>
-                <div className="text-[#A8A29E]">Sharing</div>
-                <div className="font-semibold text-[#FFFFFF]">Need-to-Know</div>
+              <div className="mt-3 grid grid-cols-3 gap-2 font-mono-code text-[11px] tabular-nums">
+                <div>
+                  <div className="text-[#A8A29E]">Privacy</div>
+                  <div className="font-semibold text-[#FFFFFF]">Local Mask</div>
+                </div>
+                <div>
+                  <div className="text-[#A8A29E]">Sharing</div>
+                  <div className="font-semibold text-[#FFFFFF]">Need-to-Know</div>
+                </div>
+                <div>
+                  <div className="text-[#A8A29E]">Audit</div>
+                  <div className="font-semibold text-[#FFFFFF]">SHA-256</div>
+                </div>
               </div>
-              <div>
-                <div className="text-[#A8A29E]">Audit</div>
-                <div className="font-semibold text-[#FFFFFF]">SHA-256</div>
-              </div>
-            </div>
+            </GlassCard>
           </div>
         </div>
 
-        {/* Plain-English 3-Step Flow Bar */}
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 rounded-md border border-[#D8D3C8] bg-[#FFFFFF] p-3 text-xs">
-          <div className="flex items-baseline gap-2 sm:border-r sm:border-[#E5E2DC] sm:pr-3">
-            <span className="font-mono-code font-semibold text-[#C23B22]">01</span>
-            <span className="text-[#44403C]"><strong className="text-[#141413]">Describe once:</strong> Aadhaar, PAN, and account numbers are masked on your device.</span>
+        {/* Plain-English 3-Step Flow Bar (Liquid Glass Refraction) */}
+        <GlassCard
+          tint={0.76}
+          blur={4}
+          className="rounded-2xl border border-black/10 p-3.5 text-xs animate-rise-delay-1"
+        >
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <div className="flex items-baseline gap-2 sm:border-r sm:border-[#D8D3C8] sm:pr-3">
+              <span className="font-mono-code font-semibold text-[#C23B22]">01</span>
+              <span className="text-[#44403C]"><strong className="text-[#141413]">Describe once:</strong> Aadhaar, PAN, and account numbers are masked on your device.</span>
+            </div>
+            <div className="flex items-baseline gap-2 sm:border-r sm:border-[#D8D3C8] sm:px-3">
+              <span className="font-mono-code font-semibold text-[#1E3A5F]">02</span>
+              <span className="text-[#44403C]"><strong className="text-[#141413]">Review per org:</strong> See exactly which fields and files each organization receives.</span>
+            </div>
+            <div className="flex items-baseline gap-2 sm:pl-3">
+              <span className="font-mono-code font-semibold text-[#141413]">03</span>
+              <span className="text-[#44403C]"><strong className="text-[#141413]">Approve &amp; track:</strong> Ticket references pass automatically between organizations.</span>
+            </div>
           </div>
-          <div className="flex items-baseline gap-2 sm:border-r sm:border-[#E5E2DC] sm:px-3">
-            <span className="font-mono-code font-semibold text-[#1E3A5F]">02</span>
-            <span className="text-[#44403C]"><strong className="text-[#141413]">Review per org:</strong> See exactly which fields and files each organization receives.</span>
-          </div>
-          <div className="flex items-baseline gap-2 sm:pl-3">
-            <span className="font-mono-code font-semibold text-[#141413]">03</span>
-            <span className="text-[#44403C]"><strong className="text-[#141413]">Approve &amp; track:</strong> Ticket references pass automatically between organizations.</span>
-          </div>
-        </div>
+        </GlassCard>
       </div>
 
       {/* Scenario Loader Strip */}
-      <section aria-label="Demo Scenarios" className="mb-6">
+      <section aria-label="Demo Scenarios" className="mb-6 animate-rise-delay-2">
         <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-semibold uppercase tracking-wider text-[#141413]">
             Choose a Sample Dispute (or Write Your Own Below)
@@ -179,14 +191,23 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
             const active = selectedScenarioId === sc.id;
             const orgCountBadge = sc.pack_id === 'parcel_courier' ? '2 Orgs' : '3 Orgs';
             return (
-              <button
+              <GlassCard
                 key={sc.id}
-                type="button"
+                tint={active ? 0.92 : 0.72}
+                blur={3}
                 onClick={() => applyScenario(sc)}
-                className={`text-left rounded-md border p-4 transition-subtle ${
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    applyScenario(sc);
+                  }
+                }}
+                className={`text-left rounded-2xl border p-4 cursor-pointer hover-lift transition-subtle ${
                   active
-                    ? 'border-[#C23B22] border-l-4 border-l-[#C23B22] bg-[#FFFFFF]'
-                    : 'border-[#D8D3C8] bg-[#FFFFFF] hover:border-[#141413]'
+                    ? 'border-[#C23B22] border-l-4 border-l-[#C23B22]'
+                    : 'border-black/10 hover:border-[#141413]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -196,13 +217,14 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
                   </span>
                 </div>
                 <p className="mt-1.5 text-xs text-[#57534E] leading-snug">{sc.subtitle}</p>
-              </button>
+              </GlassCard>
             );
           })}
         </div>
       </section>
 
-      <form onSubmit={handleSubmit} className="rounded border border-[#D8D3C8] border-t-2 border-t-[#141413] bg-[#FFFFFF] p-4 sm:p-6 space-y-5">
+      <GlassCard tint={0.88} blur={3} className="rounded-2xl border border-black/10 border-t-2 border-t-[#141413] animate-rise-delay-3">
+      <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[#E5E2DC] pb-4">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="text-xs font-semibold text-[#141413]">Input Language:</span>
@@ -343,21 +365,35 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
           <span className="text-xs text-[#44403C]">
             Next step: Inspect masked PII tokens, confirm extracted fields, and preview Org Routing.
           </span>
-          <GlassActionButton
-            size="lg"
-            material="tinted"
-            className="bg-[#C23B22] text-[#FFFFFF]"
-            pendingLabel="Compiling..."
-            successLabel="Compiled"
-            errorLabel="Check Input"
-            disabled={submitting}
-            onAction={compileCaseAction}
-            sweep={{ from: 'center', colors: ['#7F1D1D', '#C23B22', '#E06D53', '#FCEAE6'] }}
+          <div
+            className="inline-flex justify-end touch-pan-y"
+            onTouchStart={(e) => {
+              (e.currentTarget as any)._sx = e.touches[0].clientX;
+            }}
+            onTouchEnd={(e) => {
+              const sx = (e.currentTarget as any)._sx;
+              if (typeof sx === 'number' && e.changedTouches[0].clientX - sx > 36 && !submitting) {
+                compileCaseAction().catch(() => {});
+              }
+            }}
           >
-            Compile Case Record
-          </GlassActionButton>
+            <GlassActionButton
+              size="md"
+              material="tinted"
+              className="bg-[#C23B22] text-[#FFFFFF]"
+              pendingLabel="Compiling..."
+              successLabel="Compiled"
+              errorLabel="Check Input"
+              disabled={submitting}
+              onAction={compileCaseAction}
+              sweep={{ from: 'center', colors: ['#7F1D1D', '#C23B22', '#E06D53', '#FCEAE6'] }}
+            >
+              Compile Case Record
+            </GlassActionButton>
+          </div>
         </div>
       </form>
+      </GlassCard>
     </main>
   );
 }

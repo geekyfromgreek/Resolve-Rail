@@ -3,7 +3,7 @@
 :root {
   --bg-canvas: #F8F7F4;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #F2EFE9;
+  --bg-subtle: #EFECE5;
   --ink-primary: #141413;
   --ink-secondary: #57534E;
   --border-hairline: #E5E2DC;
@@ -33,6 +33,22 @@ body {
   overflow-wrap: break-word;
 }
 
+/* Subtle warm architectural grid + ambient washes for Liquid Glass refraction */
+.architectural-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #F8F7F4;
+  background-image:
+    radial-gradient(640px 420px at 14% 8%, rgba(194, 59, 34, 0.085), transparent 70%),
+    radial-gradient(560px 400px at 88% 16%, rgba(30, 58, 95, 0.085), transparent 72%),
+    radial-gradient(520px 380px at 50% 85%, rgba(180, 155, 115, 0.09), transparent 75%),
+    linear-gradient(to right, rgba(20, 20, 19, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 20, 19, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+}
+
 .font-serif-title {
   font-family: 'Newsreader', Georgia, serif;
   text-wrap: balance;
@@ -54,7 +70,7 @@ body {
   overflow-wrap: anywhere;
 }
 
-/* Native dialog scroll containment per Modern Web Guidance */
+/* Native dialog scroll containment */
 dialog:modal {
   overscroll-behavior: contain;
   margin: auto;
@@ -68,13 +84,77 @@ dialog:modal {
 
 dialog::backdrop {
   background: rgba(20, 20, 19, 0.45);
+  backdrop-filter: blur(4px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
 
-/* Restrained 150ms transitions only */
+/* Smooth platform motion & staggered entrance */
 .transition-subtle {
-  transition: opacity 150ms ease, background-color 150ms ease, border-color 150ms ease;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-rise {
+  animation: riseIn 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-rise-delay-1 {
+  animation: riseIn 420ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+}
+
+.animate-rise-delay-2 {
+  animation: riseIn 460ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.animate-rise-delay-3 {
+  animation: riseIn 500ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+.hover-lift {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px);
+}
+
+@keyframes statusPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.25);
+  }
+}
+
+.animate-dot-pulse {
+  animation: statusPulse 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-rise-delay-1,
+  .animate-rise-delay-2,
+  .animate-rise-delay-3,
+  .animate-dot-pulse {
+    animation: none !important;
+  }
+  .hover-lift:hover {
+    transform: none !important;
+  }
 }
 
 /* Responsive @container table styling */

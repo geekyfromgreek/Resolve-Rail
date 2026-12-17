@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Copy, Check } from 'lucide-react';
-import { GlassButton } from '@/components/liquid-glass';
+import { GlassButton, GlassCard } from '@/components/liquid-glass';
 import { LedgerDrawer } from '../components/LedgerDrawer';
 import { StatusPill } from '../components/StatusPill';
 import { StepProgress } from '../components/StepProgress';
@@ -168,7 +168,7 @@ export function TrackerPage({ onCaseActive }: { onCaseActive: (id: string) => vo
 
         {/* Calm Operational Guide for Presenters & First-Time Users */}
         {openQuestions.length === 0 && draftEscalations.length === 0 && caseData.tickets.length > 0 && (
-          <div className="rounded-md border border-[#D8D3C8] bg-[#FFFFFF] px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+          <GlassCard tint={0.82} blur={3} className="rounded-2xl border border-black/10 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs animate-rise">
             <span className="text-[#44403C]">
               <strong className="text-[#141413]">Live Sandbox Loop:</strong> Open an organization console (for example{' '}
               <Link to={`/sandbox/${caseData.tickets[0].org_slug}`} className="font-semibold text-[#C23B22] underline">
@@ -176,7 +176,7 @@ export function TrackerPage({ onCaseActive }: { onCaseActive: (id: string) => vo
               </Link>
               ) to simulate a status change or &quot;Request Info&quot; question, or click <strong>Fast-Forward SLA</strong> to draft an escalation.
             </span>
-          </div>
+          </GlassCard>
         )}
 
         {/* Unified Needs-Info Inbox */}
@@ -268,7 +268,7 @@ export function TrackerPage({ onCaseActive }: { onCaseActive: (id: string) => vo
         )}
 
         {/* Desktop Ticket Matrix Table */}
-        <section className="hidden md:block rounded border border-[#D8D3C8] bg-[#FFFFFF] table-container overflow-hidden">
+        <GlassCard tint={0.9} blur={3} className="hidden md:block rounded-2xl border border-black/10 table-container overflow-hidden animate-rise-delay-1">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-[#141413] text-[11px] font-semibold uppercase tracking-wider text-[#F8F7F4]">
@@ -346,14 +346,14 @@ export function TrackerPage({ onCaseActive }: { onCaseActive: (id: string) => vo
               })}
             </tbody>
           </table>
-        </section>
+        </GlassCard>
 
         {/* Mobile Stacked Ticket Cards */}
         <section className="md:hidden space-y-3">
           {caseData.tickets.map((t) => {
             const injectedKeys = Object.entries(t.payload).filter(([k]) => k.endsWith('_ref'));
             return (
-              <div key={t.id} className="rounded border border-[#E5E2DC] bg-[#FFFFFF] p-4 space-y-2.5">
+              <GlassCard key={t.id} tint={0.88} blur={3} className="rounded-2xl border border-black/10 p-4 space-y-2.5 animate-rise">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="text-sm font-semibold text-[#141413]">{t.org_name}</div>
@@ -373,22 +373,22 @@ export function TrackerPage({ onCaseActive }: { onCaseActive: (id: string) => vo
                   </span>
                 </div>
                 <div className="flex gap-2 pt-1">
-                  <button
-                    type="button"
+                  <GlassButton
+                    size="sm"
+                    material="clear"
                     disabled={busy || t.sla_breached}
                     onClick={() => handleFastForwardSla(t.id)}
-                    className="flex-1 rounded border border-[#E5E2DC] bg-[#F8F7F4] py-2 text-xs font-medium text-[#141413] disabled:opacity-50"
+                    className="flex-1"
                   >
                     {t.sla_breached ? 'SLA Breached' : 'Fast-Forward SLA'}
-                  </button>
-                  <Link
-                    to={`/sandbox/${t.org_slug}`}
-                    className="touch-target flex-1 inline-flex items-center justify-center rounded border border-[#E5E2DC] bg-[#FFFFFF] py-2 text-xs font-medium text-[#141413]"
-                  >
-                    Open Console
-                  </Link>
+                  </GlassButton>
+                  <GlassButton asChild size="sm" material="tinted" className="flex-1 bg-[#141413] text-[#FFFFFF]">
+                    <Link to={`/sandbox/${t.org_slug}`}>
+                      Open Console
+                    </Link>
+                  </GlassButton>
                 </div>
-              </div>
+              </GlassCard>
             );
           })}
         </section>

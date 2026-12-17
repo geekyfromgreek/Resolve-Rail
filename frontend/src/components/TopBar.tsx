@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronDown, Menu, X } from 'lucide-react';
-import { GlassTabs } from '@/components/liquid-glass';
+import { GlassButton, GlassSelect, GlassTabs } from '@/components/liquid-glass';
 import { api, getRuntimeMode } from '../lib/api';
 import type { OrgProfileItem } from '../types';
 
@@ -123,30 +123,32 @@ export function TopBar({ activeCaseId }: { activeCaseId?: string }) {
           )}
         </div>
 
-        {/* Mobile Role Switcher + Menu Toggle */}
+        {/* Mobile Role Switcher (Liquid GlassSelect) + Menu Toggle */}
         <div className="flex md:hidden items-center gap-2">
-          <select
-            aria-label="Switch Role View"
+          <GlassSelect
+            label={<span className="sr-only">Role View</span>}
+            tempo="quick"
             value={currentRolePath}
-            onChange={(e) => handleRoleChange(e.target.value)}
-            className="max-w-[175px] rounded border border-[#3A3834] bg-[#1E1E1C] px-2.5 py-1.5 text-xs font-medium text-[#F8F7F4]"
-          >
-            <option value="user">User View</option>
-            {orgs.filter((o) => o.active).map((o) => (
-              <option key={o.slug} value={`/sandbox/${o.slug}`}>
-                {o.name}
-              </option>
-            ))}
-            <option value="/logs/outbound">Outbound Mail & Webhook Log</option>
-          </select>
-          <button
-            type="button"
+            onValueChange={(v) => v && handleRoleChange(v)}
+            className="!w-40 !gap-0 [&_button]:!h-9 [&_button]:!text-xs [&_button]:!bg-[#232220] [&_button]:!text-[#F8F7F4] [&_button]:!border-[#3A3834]"
+            options={[
+              { value: 'user', label: 'User View' },
+              ...orgs.filter((o) => o.active).map((o) => ({
+                value: `/sandbox/${o.slug}`,
+                label: o.name.replace(' (Demo)', ''),
+              })),
+              { value: '/logs/outbound', label: 'Outbound Log' },
+            ]}
+          />
+          <GlassButton
+            size="sm"
+            material="clear"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex items-center justify-center rounded border border-[#3A3834] bg-[#1E1E1C] p-2 text-[#F8F7F4]"
+            className="!px-2.5 !bg-[#232220] !text-[#F8F7F4] !border-[#3A3834]"
           >
             {mobileOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
-          </button>
+          </GlassButton>
         </div>
       </div>
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Lock } from 'lucide-react';
-import { GlassSlideToConfirm, GlassTabs } from '@/components/liquid-glass';
+import { Checkbox, GlassCard, GlassSlideToConfirm, GlassTabs } from '@/components/liquid-glass';
 import { StepProgress } from '../components/StepProgress';
 import { api } from '../lib/api';
 import { humanCategoryLabel, humanFieldLabel } from '../lib/labels';
@@ -143,10 +143,12 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
           : 'bg-[#C23B22] text-[#FFFFFF]';
 
     return (
-      <article
+      <GlassCard
         key={draft.id}
-        className={`rounded border border-t-4 ${waveTopBorder} bg-[#FFFFFF] flex flex-col justify-between ${
-          draft.included ? 'border-[#D8D3C8]' : 'border-[#E5E2DC] opacity-60'
+        tint={0.88}
+        blur={3}
+        className={`rounded-2xl border border-t-4 ${waveTopBorder} flex flex-col justify-between animate-rise ${
+          draft.included ? 'border-black/10' : 'border-black/10 opacity-60'
         }`}
       >
         <div className="p-4 space-y-4">
@@ -318,10 +320,10 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
           </div>
         </div>
 
-        <div className="border-t border-[#E5E2DC] bg-[#F8F7F4] px-4 py-2.5 text-[11px] text-[#57534E] leading-relaxed">
+        <div className="border-t border-[#E5E2DC] bg-[#F8F7F4]/70 px-4 py-2.5 text-[11px] text-[#57534E] leading-relaxed rounded-b-2xl">
           {draft.delegation_statement}
         </div>
-      </article>
+      </GlassCard>
     );
   };
 
@@ -358,7 +360,7 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
           <div className="overflow-x-auto pb-1">
             <GlassTabs
               aria-label="Organization Drafts"
-              size="md"
+              size="sm"
               value={mobileOrgSlug}
               onValueChange={setMobileOrgSlug}
               highlightClassName="bg-[#FFFFFF] text-[#C23B22]"
@@ -377,40 +379,50 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
           {caseData.drafts.map(renderDraftCard)}
         </div>
 
-        {/* Desktop Consent Footer */}
-        <section className="hidden md:flex items-center justify-between gap-6 rounded-md border-2 border-[#141413] bg-[#FFFFFF] p-5 text-[#141413]">
-          <label className="flex items-start gap-2.5 text-xs text-[#141413] cursor-pointer max-w-xl">
-            <input
-              type="checkbox"
+        {/* Desktop Consent Footer (Liquid Glass Card + SlideToConfirm) */}
+        <GlassCard tint={0.92} blur={4} className="hidden md:flex items-center justify-between gap-6 rounded-2xl border-2 border-[#141413] p-5 text-[#141413] animate-rise">
+          <div className="flex items-start gap-2.5 max-w-xl">
+            <Checkbox
+              size="sm"
+              color="#C23B22"
               checked={relayPermitted}
-              onChange={(e) => setRelayPermitted(e.target.checked)}
-              className="mt-0.5 accent-[#C23B22]"
+              onChange={(checked) => setRelayPermitted(checked)}
+              label="Allow cross-org reference & clarification relay"
+              description="Permit ResolveRail to inject Wave 1 ticket reference IDs into dependent Wave 2/3 payloads and relay my unified answers to requesting organizations."
             />
-            <span>
-              <strong className="text-[#141413]">Allow cross-org reference &amp; clarification relay:</strong> Permit ResolveRail to inject Wave 1 ticket reference IDs into dependent Wave 2/3 payloads and relay my unified answers to requesting organizations.
-            </span>
-          </label>
-          <div className="w-80 shrink-0 space-y-1">
-            <GlassSlideToConfirm
-              size="md"
-              fillClassName="bg-[#C23B22] text-[#FFFFFF]"
-              pendingLabel="Dispatching Waves..."
-              successLabel="Dispatched"
-              errorLabel="Blocked, slide to retry"
-              disabled={!canApprove}
-              onConfirm={handleDispatch}
-            >
-              {`Slide to Approve & Dispatch (${includedDrafts.length})`}
-            </GlassSlideToConfirm>
-            <p className="text-center font-mono-code text-[10px] text-[#57534E]">
-              Drag right or press End to authorize
-            </p>
           </div>
-        </section>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <div className="w-72 space-y-1">
+              <GlassSlideToConfirm
+                size="md"
+                className="!touch-none"
+                fillClassName="bg-[#C23B22] text-[#FFFFFF]"
+                pendingLabel="Dispatching Waves..."
+                successLabel="Dispatched"
+                errorLabel="Blocked, slide to retry"
+                disabled={!canApprove}
+                onConfirm={handleDispatch}
+              >
+                {`Slide to Approve & Dispatch (${includedDrafts.length})`}
+              </GlassSlideToConfirm>
+              <p className="text-center font-mono-code text-[10px] text-[#57534E]">
+                Slide right, press End, or tap Approve
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={!canApprove}
+              onClick={() => handleDispatch().catch(() => {})}
+              className="rounded-full bg-[#141413] px-4 py-2.5 text-xs font-semibold text-[#FFFFFF] hover:bg-[#2B2B29] disabled:opacity-40"
+            >
+              Approve ({includedDrafts.length})
+            </button>
+          </div>
+        </GlassCard>
 
         {/* Mobile Sticky Bottom Approval Bar */}
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-[#141413] bg-[#FFFFFF] text-[#141413] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] md:hidden">
-          <div className="flex items-center justify-between gap-3">
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-[#141413] bg-[#FFFFFF]/95 backdrop-blur-md text-[#141413] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] md:hidden">
+          <div className="flex items-center justify-between gap-2.5">
             <label className="flex items-center gap-1.5 text-xs font-medium text-[#141413] shrink-0">
               <input
                 type="checkbox"
@@ -423,6 +435,7 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
             <div className="flex-1 min-w-0">
               <GlassSlideToConfirm
                 size="sm"
+                className="!touch-none"
                 fillClassName="bg-[#C23B22] text-[#FFFFFF]"
                 pendingLabel="Dispatching..."
                 successLabel="Dispatched"
@@ -433,6 +446,14 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
                 {`Slide to Dispatch (${includedDrafts.length})`}
               </GlassSlideToConfirm>
             </div>
+            <button
+              type="button"
+              disabled={!canApprove}
+              onClick={() => handleDispatch().catch(() => {})}
+              className="shrink-0 rounded-full bg-[#141413] px-3.5 py-2 text-xs font-semibold text-[#FFFFFF] disabled:opacity-40"
+            >
+              Send
+            </button>
           </div>
         </div>
       </main>

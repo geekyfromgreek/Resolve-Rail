@@ -17,7 +17,8 @@ export function App() {
 
   return (
     <HashRouter>
-      <div className="min-h-screen flex flex-col bg-[#F8F7F4] text-[#141413]">
+      <div className="architectural-backdrop" aria-hidden="true" />
+      <div className="min-h-screen flex flex-col text-[#141413]">
         <TopBar activeCaseId={activeCaseId} />
         <div className="flex-1">
           <Routes>
@@ -33,7 +34,7 @@ export function App() {
             <Route path="/telemetry" element={<TelemetryPage />} />
           </Routes>
         </div>
-        <footer className="border-t border-[#E5E2DC] bg-[#FFFFFF] mt-12">
+        <footer className="border-t border-[#E5E2DC] bg-[#FFFFFF]/80 backdrop-blur-sm mt-12">
           <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[#57534E]">
             <span>ResolveRail Prototype: Cross-Organization Resolution Middleware (PS-05)</span>
             <span className="font-mono-code text-[11px]">

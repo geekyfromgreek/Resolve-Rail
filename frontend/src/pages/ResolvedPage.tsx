@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { GlassButton } from '@/components/liquid-glass';
+import { GlassButton, GlassCard, GlassCounter } from '@/components/liquid-glass';
 import { LedgerDrawer } from '../components/LedgerDrawer';
 import { StatusPill } from '../components/StatusPill';
 import { StepProgress } from '../components/StepProgress';
@@ -77,27 +77,27 @@ export function ResolvedPage({ onCaseActive }: { onCaseActive: (id: string) => v
         </div>
 
         {/* Effort & Integrity Metrics Strip */}
-        <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded border border-[#141413] bg-[#141413] p-4 text-[#F8F7F4]">
+        <section className="grid grid-cols-1 gap-3 sm:grid-cols-3 animate-rise">
+          <GlassCard material="tinted" className="rounded-2xl border border-white/15 bg-[#141413]/92 p-4 text-[#F8F7F4]">
             <div className="text-xs text-[#D6D3CD]">Citizen Effort Ratio</div>
             <div className="mt-1 font-mono-code text-lg font-semibold text-[#FFFFFF] tabular-nums">
-              {orgCount} orgs, 1 submission, 0 retellings
+              <GlassCounter value={orgCount} /> orgs, <GlassCounter value={1} /> submission, <GlassCounter value={0} /> retellings
             </div>
-          </div>
-          <div className="rounded border border-[#D8D3C8] border-t-2 border-t-[#15803D] bg-[#FFFFFF] p-4">
+          </GlassCard>
+          <GlassCard tint={0.86} blur={3} className="rounded-2xl border border-black/10 border-t-2 border-t-[#15803D] p-4">
             <div className="text-xs text-[#57534E]">Ledger Integrity Status</div>
             <div className="mt-1 font-mono-code text-lg font-semibold text-[#141413] tabular-nums">
               {caseData.ledger_verification.valid
                 ? `Verified (${caseData.ledger.length} blocks)`
                 : `Broken at #${caseData.ledger_verification.broken_at_seq}`}
             </div>
-          </div>
-          <div className="rounded border border-[#D8D3C8] border-t-2 border-t-[#1E3A5F] bg-[#FFFFFF] p-4">
+          </GlassCard>
+          <GlassCard tint={0.86} blur={3} className="rounded-2xl border border-black/10 border-t-2 border-t-[#1E3A5F] p-4">
             <div className="text-xs text-[#57534E]">Tail SHA-256 Fingerprint</div>
             <div className="mt-1 font-mono-code text-xs text-[#141413] truncate">
               {caseData.ledger_verification.tail_hash}
             </div>
-          </div>
+          </GlassCard>
         </section>
 
         {/* Dispatched Outcomes */}

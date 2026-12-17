@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { GlassButton, GlassCard } from '@/components/liquid-glass';
 import { api } from '../lib/api';
 import type { OrgProfileItem } from '../types';
 
@@ -132,7 +133,7 @@ export function OrgProfilesPage() {
         {packs.map((p) => {
           const alreadyLoaded = p.org_slugs.every((slug: string) => orgs.some((o) => o.slug === slug));
           return (
-            <div key={p.pack_id} className="rounded border border-[#E5E2DC] bg-[#FFFFFF] p-4 flex flex-col justify-between gap-3">
+            <GlassCard key={p.pack_id} tint={0.86} blur={3} className="rounded-2xl border border-black/10 p-4 flex flex-col justify-between gap-3 animate-rise">
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-sm font-semibold text-[#141413]">{p.pack_name}</h2>
@@ -147,16 +148,17 @@ export function OrgProfilesPage() {
                 <span className="text-xs text-[#57534E]">
                   {alreadyLoaded ? 'Active in Router' : 'Not loaded yet'}
                 </span>
-                <button
-                  type="button"
+                <GlassButton
+                  size="sm"
+                  material="tinted"
                   disabled={busy}
                   onClick={() => handleLoadPack(p.pack_id)}
-                  className="rounded bg-[#C23B22] px-3.5 py-1.5 text-xs font-medium text-[#FFFFFF] hover:bg-[#A6311B] disabled:opacity-50"
+                  className="bg-[#C23B22] text-[#FFFFFF]"
                 >
                   {alreadyLoaded ? 'Reload External Pack' : 'Load External Org Profile'}
-                </button>
+                </GlassButton>
               </div>
-            </div>
+            </GlassCard>
           );
         })}
       </section>

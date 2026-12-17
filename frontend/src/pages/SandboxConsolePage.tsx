@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { GlassButton, GlassCard } from '@/components/liquid-glass';
 import { StatusPill } from '../components/StatusPill';
 import { api } from '../lib/api';
 import { humanCategoryLabel, humanFieldLabel } from '../lib/labels';
@@ -71,7 +72,7 @@ export function SandboxConsolePage({ activeCaseId }: { activeCaseId?: string }) 
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6 space-y-6">
-      <div className={`rounded border border-[#D8D3C8] border-t-4 ${orgAccent} bg-[#FFFFFF] p-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between`}>
+      <GlassCard tint={0.88} blur={3} className={`rounded-2xl border border-black/10 border-t-4 ${orgAccent} p-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between animate-rise`}>
         <div>
           <p className="font-mono-code text-[11px] uppercase tracking-wider text-[#C23B22]">
             {data.org.sandbox_label}
@@ -84,14 +85,13 @@ export function SandboxConsolePage({ activeCaseId }: { activeCaseId?: string }) 
           </p>
         </div>
         {activeCaseId && (
-          <Link
-            to={`/cases/${activeCaseId}/track`}
-            className="rounded border border-[#141413] bg-[#141413] px-3.5 py-2 text-xs font-medium text-[#FFFFFF] hover:bg-[#2B2B29] self-start sm:self-auto"
-          >
-            Back to User Tracker
-          </Link>
+          <GlassButton asChild size="md" material="tinted" className="bg-[#141413] text-[#FFFFFF] self-start sm:self-auto">
+            <Link to={`/cases/${activeCaseId}/track`}>
+              Back to User Tracker
+            </Link>
+          </GlassButton>
         )}
-      </div>
+      </GlassCard>
 
       {data.tickets.length === 0 ? (
         <div className="rounded border border-[#E5E2DC] bg-[#FFFFFF] p-6 text-sm text-[#57534E]">
