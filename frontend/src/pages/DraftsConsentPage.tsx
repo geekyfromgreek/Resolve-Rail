@@ -150,12 +150,10 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
           : 'bg-[#C23B22] text-[#FFFFFF]';
 
     return (
-      <GlassCard
+      <div
         key={draft.id}
-        tint={0.88}
-        blur={1}
-        className={`rounded-2xl border border-t-4 ${waveTopBorder} flex flex-col justify-between animate-rise ${
-          draft.included ? 'border-black/10' : 'border-black/10 opacity-60'
+        className={`surface-glass rounded-2xl border-t-4 ${waveTopBorder} flex flex-col justify-between animate-card-pop transition-opacity duration-200 ${
+          draft.included ? '' : 'opacity-60'
         }`}
       >
         <div className="p-4 space-y-4">
@@ -353,7 +351,7 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
         <div className="border-t border-[#E5E2DC] bg-[#F8F7F4]/70 px-4 py-2.5 text-[11px] text-[#57534E] leading-relaxed rounded-b-2xl">
           {draft.delegation_statement}
         </div>
-      </GlassCard>
+      </div>
     );
   };
 

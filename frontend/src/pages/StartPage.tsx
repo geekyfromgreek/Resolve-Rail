@@ -160,12 +160,8 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
           </div>
         </div>
 
-        {/* Plain-English 3-Step Flow Bar (Liquid Glass Refraction) */}
-        <GlassCard
-          tint={0.76}
-          blur={1}
-          className="rounded-2xl border border-black/10 p-3.5 text-xs animate-rise-delay-1"
-        >
+        {/* Plain-English 3-Step Flow Bar */}
+        <div className="surface-glass-subtle rounded-2xl p-3.5 text-xs animate-rise-delay-1">
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
             <div className="flex items-baseline gap-2 sm:border-r sm:border-[#D8D3C8] sm:pr-3">
               <span className="font-mono-code font-semibold text-[#C23B22]">01</span>
@@ -180,7 +176,7 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
               <span className="text-[#44403C]"><strong className="text-[#141413]">Approve &amp; track:</strong> Ticket references pass automatically between organizations.</span>
             </div>
           </div>
-        </GlassCard>
+        </div>
       </div>
 
       {/* Scenario Loader Strip */}
@@ -192,27 +188,19 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
           <span className="text-xs text-[#57534E]">Click any card to prefill text and sample evidence</span>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {scenarios.map((sc) => {
+          {scenarios.map((sc, idx) => {
             const active = selectedScenarioId === sc.id;
             const orgCountBadge = sc.pack_id === 'parcel_courier' ? '2 Orgs' : '3 Orgs';
             return (
-              <GlassCard
+              <button
+                type="button"
                 key={sc.id}
-                tint={active ? 0.92 : 0.72}
-                blur={1}
                 onClick={() => applyScenario(sc)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    applyScenario(sc);
-                  }
-                }}
-                className={`text-left rounded-2xl border p-4 cursor-pointer hover-lift transition-subtle ${
+                style={{ animationDelay: `${idx * 55}ms` }}
+                className={`text-left rounded-2xl p-4 cursor-pointer hover-lift press-scale animate-card-pop ${
                   active
-                    ? 'border-[#C23B22] border-l-4 border-l-[#C23B22]'
-                    : 'border-black/10 hover:border-[#141413]'
+                    ? 'surface-glass border-[#C23B22] border-l-4 border-l-[#C23B22]'
+                    : 'surface-glass-subtle hover:border-[#141413]/40'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -222,13 +210,13 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
                   </span>
                 </div>
                 <p className="mt-1.5 text-xs text-[#57534E] leading-snug">{sc.subtitle}</p>
-              </GlassCard>
+              </button>
             );
           })}
         </div>
       </section>
 
-      <GlassCard tint={0.88} blur={1} className="rounded-2xl border border-black/10 border-t-2 border-t-[#141413] animate-rise-delay-3">
+      <div className="surface-glass rounded-2xl border-t-2 border-t-[#141413] animate-rise-delay-3">
       <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[#E5E2DC] pb-4">
           <div className="flex flex-wrap items-center gap-2.5">
@@ -322,7 +310,7 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
                 {sampleAttachments.map((att, i) => (
                   <li
                     key={`${att.filename}-${i}`}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-[#E5E2DC] bg-[#FFFFFF]/90 px-3 py-2 text-xs transition-all duration-150 hover:border-[#141413]/40 hover:shadow-sm"
+                    className="flex items-center justify-between gap-2 rounded-xl border border-[#E5E2DC] bg-[#FFFFFF]/95 px-3 py-2 text-xs row-hover hover:border-[#141413]/40 hover:shadow-sm"
                   >
                     <button
                       type="button"
@@ -424,7 +412,7 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
           </div>
         </div>
       </form>
-      </GlassCard>
+      </div>
       <DocumentPreviewModal doc={previewDoc} onClose={() => setPreviewDoc(null)} />
     </main>
   );

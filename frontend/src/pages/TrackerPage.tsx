@@ -268,7 +268,7 @@ export function TrackerPage({ onCaseActive }: { onCaseActive: (id: string) => vo
         )}
 
         {/* Desktop Ticket Matrix Table */}
-        <GlassCard tint={0.9} blur={1} className="hidden md:block rounded-2xl border border-black/10 table-container overflow-hidden animate-rise-delay-1">
+        <div className="surface-glass hidden md:block rounded-2xl table-container overflow-hidden animate-rise-delay-1">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-[#141413] text-[11px] font-semibold uppercase tracking-wider text-[#F8F7F4]">
@@ -346,14 +346,18 @@ export function TrackerPage({ onCaseActive }: { onCaseActive: (id: string) => vo
               })}
             </tbody>
           </table>
-        </GlassCard>
+        </div>
 
         {/* Mobile Stacked Ticket Cards */}
         <section className="md:hidden space-y-3">
-          {caseData.tickets.map((t) => {
+          {caseData.tickets.map((t, idx) => {
             const injectedKeys = Object.entries(t.payload).filter(([k]) => k.endsWith('_ref'));
             return (
-              <GlassCard key={t.id} tint={0.88} blur={1} className="rounded-2xl border border-black/10 p-4 space-y-2.5 animate-rise">
+              <div
+                key={t.id}
+                style={{ animationDelay: `${idx * 55}ms` }}
+                className="surface-glass rounded-2xl p-4 space-y-2.5 animate-card-pop"
+              >
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="text-sm font-semibold text-[#141413]">{t.org_name}</div>
@@ -388,7 +392,7 @@ export function TrackerPage({ onCaseActive }: { onCaseActive: (id: string) => vo
                     </Link>
                   </GlassButton>
                 </div>
-              </GlassCard>
+              </div>
             );
           })}
         </section>

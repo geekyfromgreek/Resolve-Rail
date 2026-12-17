@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { GlassActionButton, GlassBadge, GlassButton, GlassCard } from '@/components/liquid-glass';
+import { GlassActionButton, GlassBadge, GlassButton } from '@/components/liquid-glass';
 import { StepProgress } from '../components/StepProgress';
 import { api } from '../lib/api';
 import { humanCategoryLabel, humanFieldLabel, humanIssueLabel } from '../lib/labels';
@@ -99,7 +99,7 @@ export function PlanPage({ onCaseActive }: { onCaseActive: (id: string) => void 
         </div>
 
         {/* Local PII Masking Preview */}
-        <GlassCard tint={0.85} blur={1} className="rounded-2xl border border-black/10 border-t-2 border-t-[#141413] p-4 sm:p-5 animate-rise">
+        <div className="surface-glass rounded-2xl border-t-2 border-t-[#141413] p-4 sm:p-5 animate-rise">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
               <h2 className="text-sm font-semibold text-[#141413]">Sensitive Details Masked Locally</h2>
@@ -132,11 +132,11 @@ export function PlanPage({ onCaseActive }: { onCaseActive: (id: string) => void 
               {caseData.masked_text}
             </pre>
           </details>
-        </GlassCard>
+        </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Editable Canonical Case Record */}
-          <GlassCard tint={0.88} blur={1} className="lg:col-span-7 rounded-2xl border border-black/10 p-4 sm:p-5 space-y-4 animate-rise-delay-1">
+          <div className="surface-glass lg:col-span-7 rounded-2xl p-4 sm:p-5 space-y-4 animate-card-pop">
             <div className="flex items-center justify-between border-b border-[#E5E2DC] pb-3">
               <h2 className="text-sm font-semibold text-[#141413]">Canonical Case Record</h2>
               <span className="text-xs text-[#57534E]">Edit any field before routing</span>
@@ -250,10 +250,10 @@ export function PlanPage({ onCaseActive }: { onCaseActive: (id: string) => void 
                 Router reads declarative profiles from protocol/orgs/
               </span>
             </div>
-          </GlassCard>
+          </div>
 
           {/* Org Plan & Dependency Graph */}
-          <GlassCard tint={0.86} blur={1} className="lg:col-span-5 rounded-2xl border border-black/10 p-4 sm:p-5 flex flex-col justify-between space-y-4 animate-rise-delay-2">
+          <div className="surface-glass lg:col-span-5 rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4 animate-slide-in-right">
             <div className="space-y-4">
               <div className="flex items-center justify-between border-b border-[#E5E2DC] pb-3">
                 <h2 className="text-sm font-semibold text-[#141413]">Detected Organization Plan</h2>
@@ -339,7 +339,7 @@ export function PlanPage({ onCaseActive }: { onCaseActive: (id: string) => void 
                 Compose Per-Org Drafts
               </GlassActionButton>
             </div>
-          </GlassCard>
+          </div>
         </div>
       </main>
     </>

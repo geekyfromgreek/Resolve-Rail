@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { GlassButton, GlassCard } from '@/components/liquid-glass';
+import { GlassButton } from '@/components/liquid-glass';
 import { api } from '../lib/api';
 import type { OrgProfileItem } from '../types';
 
@@ -130,10 +130,14 @@ export function OrgProfilesPage() {
 
       {/* One-Click External Packs */}
       <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {packs.map((p) => {
+        {packs.map((p, idx) => {
           const alreadyLoaded = p.org_slugs.every((slug: string) => orgs.some((o) => o.slug === slug));
           return (
-            <GlassCard key={p.pack_id} tint={0.86} blur={1} className="rounded-2xl border border-black/10 p-4 flex flex-col justify-between gap-3 animate-rise">
+            <div
+              key={p.pack_id}
+              style={{ animationDelay: `${idx * 60}ms` }}
+              className="surface-glass rounded-2xl p-4 flex flex-col justify-between gap-3 animate-card-pop hover-lift"
+            >
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-sm font-semibold text-[#141413]">{p.pack_name}</h2>
@@ -158,7 +162,7 @@ export function OrgProfilesPage() {
                   {alreadyLoaded ? 'Reload External Pack' : 'Load External Org Profile'}
                 </GlassButton>
               </div>
-            </GlassCard>
+            </div>
           );
         })}
       </section>
