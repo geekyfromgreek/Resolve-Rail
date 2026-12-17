@@ -93,17 +93,17 @@ export function PlanPage({ onCaseActive }: { onCaseActive: (id: string) => void 
         </div>
 
         {/* Local PII Masking Preview */}
-        <section className="rounded border border-[#E5E2DC] bg-[#FFFFFF] p-4 sm:p-5">
+        <section className="rounded border border-[#D8D3C8] border-t-2 border-t-[#141413] bg-[#FFFFFF] p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h2 className="text-sm font-semibold text-[#141413]">Local PII Masking Boundary</h2>
-            <span className="text-xs text-[#57534E]">
-              {caseData.pii_report.length} sensitive token(s) redacted prior to extraction
+            <span className="font-mono-code text-xs font-medium text-[#166534] bg-[#EAF4EE] px-2 py-0.5 rounded">
+              {caseData.pii_report.length} sensitive token(s) redacted locally
             </span>
           </div>
           {caseData.pii_report.length > 0 ? (
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4 mb-4">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4 mb-4">
               {caseData.pii_report.map((item, idx) => (
-                <div key={idx} className="rounded border border-[#E5E2DC] bg-[#F8F7F4] p-2.5 text-xs">
+                <div key={idx} className="rounded border border-[#E6B8AF] bg-[#FDF2F0] p-2.5 text-xs">
                   <div className="font-mono-code text-[11px] uppercase text-[#57534E]">{item.field}</div>
                   <div className="mt-1 font-mono-code text-[#141413]">
                     {item.redacted_source} -&gt; <span className="font-semibold text-[#C23B22]">{item.masked_token}</span>

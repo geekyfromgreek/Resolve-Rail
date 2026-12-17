@@ -130,12 +130,20 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
   const renderDraftCard = (draft: TicketDraft) => {
     const orgInfo = caseData.org_plan.find((p) => p.org_slug === draft.org_slug);
     const showRaw = Boolean(rawOpenMap[draft.id]);
+    const waveTopBorder =
+      draft.wave === 1 ? 'border-t-[#141413]' : draft.wave === 2 ? 'border-t-[#1E3A5F]' : 'border-t-[#C23B22]';
+    const wavePillStyle =
+      draft.wave === 1
+        ? 'bg-[#141413] text-[#FFFFFF]'
+        : draft.wave === 2
+          ? 'bg-[#1E3A5F] text-[#FFFFFF]'
+          : 'bg-[#C23B22] text-[#FFFFFF]';
 
     return (
       <article
         key={draft.id}
-        className={`rounded border bg-[#FFFFFF] flex flex-col justify-between ${
-          draft.included ? 'border-[#E5E2DC]' : 'border-[#E5E2DC] opacity-60'
+        className={`rounded border border-t-4 ${waveTopBorder} bg-[#FFFFFF] flex flex-col justify-between ${
+          draft.included ? 'border-[#D8D3C8]' : 'border-[#E5E2DC] opacity-60'
         }`}
       >
         <div className="p-4 space-y-4">
@@ -144,7 +152,7 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-sm font-semibold text-[#141413]">{orgInfo?.org_name || draft.org_slug}</h2>
-                <span className="font-mono-code text-[11px] rounded bg-[#F2EFE9] px-1.5 py-0.5 text-[#57534E]">
+                <span className={`font-mono-code text-[11px] rounded px-1.5 py-0.5 ${wavePillStyle}`}>
                   Wave {draft.wave}
                 </span>
               </div>
@@ -282,12 +290,12 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
                 {draft.withheld_evidence.map((ev) => (
                   <div
                     key={ev.id}
-                    className="flex items-start gap-2 rounded border border-[#E5E2DC] bg-[#FAF9F7] px-2.5 py-2 text-xs text-[#57534E]"
+                    className="flex items-start gap-2 rounded border border-[#E6B8AF] bg-[#FDF2F0] px-2.5 py-2 text-xs text-[#57534E]"
                   >
-                    <Lock className="h-3.5 w-3.5 mt-0.5 shrink-0 text-[#9A2B17]" aria-hidden="true" />
+                    <Lock className="h-3.5 w-3.5 mt-0.5 shrink-0 text-[#C23B22]" aria-hidden="true" />
                     <div className="min-w-0">
                       <div className="font-mono-code text-[#141413] line-through truncate">{ev.filename}</div>
-                      <div className="text-[11px] text-[#9A2B17]">{ev.withheld_reason}</div>
+                      <div className="text-[11px] font-medium text-[#9A2B17]">{ev.withheld_reason}</div>
                     </div>
                   </div>
                 ))}
@@ -364,8 +372,8 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
         </div>
 
         {/* Desktop Consent Footer */}
-        <section className="hidden md:flex items-center justify-between gap-4 rounded border border-[#E5E2DC] bg-[#FFFFFF] p-5">
-          <label className="flex items-start gap-2.5 text-xs text-[#141413] cursor-pointer max-w-2xl">
+        <section className="hidden md:flex items-center justify-between gap-4 rounded border border-[#141413] bg-[#141413] p-5 text-[#F8F7F4]">
+          <label className="flex items-start gap-2.5 text-xs text-[#F8F7F4] cursor-pointer max-w-2xl">
             <input
               type="checkbox"
               checked={relayPermitted}
@@ -373,23 +381,23 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
               className="mt-0.5 accent-[#C23B22]"
             />
             <span>
-              <strong>Allow cross-org reference &amp; clarification relay:</strong> Permit ResolveRail to inject Wave 1 ticket reference IDs into dependent Wave 2/3 payloads and relay my unified answers to requesting organizations.
+              <strong className="text-[#FFFFFF]">Allow cross-org reference &amp; clarification relay:</strong> Permit ResolveRail to inject Wave 1 ticket reference IDs into dependent Wave 2/3 payloads and relay my unified answers to requesting organizations.
             </span>
           </label>
           <button
             type="button"
             disabled={!canApprove}
             onClick={handleDispatch}
-            className="shrink-0 rounded bg-[#C23B22] px-6 py-2.5 text-sm font-medium text-[#FFFFFF] hover:bg-[#A6311B] transition-subtle disabled:opacity-50"
+            className="shrink-0 rounded bg-[#C23B22] px-6 py-2.5 text-sm font-semibold text-[#FFFFFF] hover:bg-[#A6311B] transition-subtle disabled:opacity-50"
           >
             {busy ? 'Dispatching Waves...' : `Approve & Dispatch (${includedDrafts.length})`}
           </button>
         </section>
 
         {/* Mobile Sticky Bottom Approval Bar */}
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[#E5E2DC] bg-[#FFFFFF] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] md:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[#2A2926] bg-[#141413] text-[#FFFFFF] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] md:hidden">
           <div className="flex items-center justify-between gap-3">
-            <label className="flex items-center gap-2 text-xs text-[#141413]">
+            <label className="flex items-center gap-2 text-xs text-[#F8F7F4]">
               <input
                 type="checkbox"
                 checked={relayPermitted}
@@ -402,7 +410,7 @@ export function DraftsConsentPage({ onCaseActive }: { onCaseActive: (id: string)
               type="button"
               disabled={!canApprove}
               onClick={handleDispatch}
-              className="flex-1 rounded bg-[#C23B22] px-4 py-2.5 text-sm font-medium text-[#FFFFFF] disabled:opacity-50"
+              className="flex-1 rounded bg-[#C23B22] px-4 py-2.5 text-sm font-semibold text-[#FFFFFF] disabled:opacity-50"
             >
               {busy ? 'Dispatching...' : `Approve & Dispatch (${includedDrafts.length})`}
             </button>

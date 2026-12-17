@@ -47,10 +47,10 @@ export function TelemetryPage() {
       </div>
 
       {/* Desktop Table */}
-      <section className="hidden md:block rounded border border-[#E5E2DC] bg-[#FFFFFF] table-container">
+      <section className="hidden md:block rounded border border-[#D8D3C8] bg-[#FFFFFF] table-container overflow-hidden">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-[#E5E2DC] bg-[#F8F7F4] text-[11px] font-semibold uppercase tracking-wider text-[#57534E]">
+            <tr className="bg-[#141413] text-[11px] font-semibold uppercase tracking-wider text-[#F8F7F4]">
               <th className="py-3 px-4">Organization Category</th>
               <th className="py-3 px-4">Cluster</th>
               <th className="py-3 px-4 text-right">Cases (k)</th>

@@ -44,15 +44,16 @@ export function TopBar({ activeCaseId }: { activeCaseId?: string }) {
   const runtimeLabel = getRuntimeMode() === 'browser_sandbox' ? 'Browser Engine' : 'FastAPI + SQLite';
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E5E2DC] bg-[#FFFFFF]">
+    <header className="sticky top-0 z-30 border-b border-[#2A2926] bg-[#141413] text-[#F8F7F4]">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-        <div className="flex items-center gap-3 min-w-0 shrink-0">
+        <div className="flex items-center gap-4 min-w-0 shrink-0">
           <Link
             to="/"
-            className="flex items-baseline gap-2 text-[#141413] no-underline shrink-0"
+            className="flex items-center gap-2 text-[#FFFFFF] no-underline shrink-0"
           >
+            <span className="h-2 w-2 rounded-full bg-[#C23B22]" aria-hidden="true" />
             <span className="font-serif-title text-xl font-semibold tracking-tight">ResolveRail</span>
-            <span className="hidden 2xl:inline font-mono-code text-[11px] text-[#57534E] border border-[#E5E2DC] px-1.5 py-0.5 rounded whitespace-nowrap">
+            <span className="hidden 2xl:inline font-mono-code text-[11px] text-[#D6D3CD] border border-[#3A3834] px-1.5 py-0.5 rounded whitespace-nowrap">
               {runtimeLabel}
             </span>
           </Link>
@@ -60,24 +61,24 @@ export function TopBar({ activeCaseId }: { activeCaseId?: string }) {
           <nav className="hidden lg:flex items-center gap-1 whitespace-nowrap" aria-label="Workspace Navigation">
             <Link
               to="/"
-              className={`px-2 py-1.5 text-xs font-medium rounded whitespace-nowrap transition-subtle ${
-                location.pathname === '/' ? 'bg-[#F2EFE9] text-[#141413]' : 'text-[#57534E] hover:text-[#141413]'
+              className={`px-2.5 py-1.5 text-xs font-medium rounded whitespace-nowrap transition-subtle ${
+                location.pathname === '/' ? 'bg-[#2A2926] text-[#FFFFFF]' : 'text-[#A8A29E] hover:text-[#FFFFFF]'
               }`}
             >
               Intake
             </Link>
             <Link
               to="/profiles"
-              className={`px-2 py-1.5 text-xs font-medium rounded whitespace-nowrap transition-subtle ${
-                location.pathname === '/profiles' ? 'bg-[#F2EFE9] text-[#141413]' : 'text-[#57534E] hover:text-[#141413]'
+              className={`px-2.5 py-1.5 text-xs font-medium rounded whitespace-nowrap transition-subtle ${
+                location.pathname === '/profiles' ? 'bg-[#2A2926] text-[#FFFFFF]' : 'text-[#A8A29E] hover:text-[#FFFFFF]'
               }`}
             >
               Org Profiles
             </Link>
             <Link
               to="/telemetry"
-              className={`px-2 py-1.5 text-xs font-medium rounded whitespace-nowrap transition-subtle ${
-                location.pathname === '/telemetry' ? 'bg-[#F2EFE9] text-[#141413]' : 'text-[#57534E] hover:text-[#141413]'
+              className={`px-2.5 py-1.5 text-xs font-medium rounded whitespace-nowrap transition-subtle ${
+                location.pathname === '/telemetry' ? 'bg-[#2A2926] text-[#FFFFFF]' : 'text-[#A8A29E] hover:text-[#FFFFFF]'
               }`}
             >
               DPDP Telemetry
@@ -87,11 +88,11 @@ export function TopBar({ activeCaseId }: { activeCaseId?: string }) {
 
         {/* Desktop Role Switcher */}
         <div className="hidden md:flex items-center gap-2 shrink-0">
-          <div className="inline-flex items-center rounded border border-[#E5E2DC] bg-[#F8F7F4] p-0.5 whitespace-nowrap">
+          <div className="inline-flex items-center rounded border border-[#2F2E2A] bg-[#1E1E1C] p-0.5 whitespace-nowrap">
             <Link
               to={userViewPath}
               className={`px-2.5 py-1 text-xs font-medium rounded-sm whitespace-nowrap transition-subtle ${
-                isUserView ? 'bg-[#FFFFFF] text-[#141413] border border-[#E5E2DC]' : 'text-[#57534E] hover:text-[#141413]'
+                isUserView ? 'bg-[#FFFFFF] text-[#141413]' : 'text-[#D6D3CD] hover:text-[#FFFFFF]'
               }`}
             >
               User View
@@ -102,8 +103,8 @@ export function TopBar({ activeCaseId }: { activeCaseId?: string }) {
                 to={r.path}
                 className={`px-2.5 py-1 text-xs font-medium rounded-sm whitespace-nowrap transition-subtle ${
                   location.pathname === r.path
-                    ? 'bg-[#FFFFFF] text-[#C23B22] border border-[#E5E2DC]'
-                    : 'text-[#57534E] hover:text-[#141413]'
+                    ? 'bg-[#C23B22] text-[#FFFFFF]'
+                    : 'text-[#D6D3CD] hover:text-[#FFFFFF]'
                 }`}
               >
                 {r.label}
@@ -113,8 +114,8 @@ export function TopBar({ activeCaseId }: { activeCaseId?: string }) {
               to="/logs/outbound"
               className={`px-2.5 py-1 text-xs font-medium rounded-sm whitespace-nowrap transition-subtle ${
                 location.pathname === '/logs/outbound'
-                  ? 'bg-[#FFFFFF] text-[#141413] border border-[#E5E2DC]'
-                  : 'text-[#57534E] hover:text-[#141413]'
+                  ? 'bg-[#FFFFFF] text-[#141413]'
+                  : 'text-[#D6D3CD] hover:text-[#FFFFFF]'
               }`}
             >
               Outbound Log
@@ -127,7 +128,7 @@ export function TopBar({ activeCaseId }: { activeCaseId?: string }) {
                 aria-label="Other Organization Consoles"
                 value={extraOrgs.some((o) => `/sandbox/${o.slug}` === location.pathname) ? location.pathname : ''}
                 onChange={(e) => e.target.value && handleRoleChange(e.target.value)}
-                className="appearance-none rounded border border-[#E5E2DC] bg-[#FFFFFF] pl-2.5 pr-6 py-1 text-xs font-medium text-[#141413] focus:outline-none focus:border-[#141413]"
+                className="appearance-none rounded border border-[#3A3834] bg-[#1E1E1C] pl-2.5 pr-6 py-1 text-xs font-medium text-[#F8F7F4] focus:outline-none focus:border-[#FFFFFF]"
               >
                 <option value="">More ({extraOrgs.length})</option>
                 {extraOrgs.map((o) => (
@@ -136,7 +137,7 @@ export function TopBar({ activeCaseId }: { activeCaseId?: string }) {
                   </option>
                 ))}
               </select>
-              <ChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#57534E]" aria-hidden="true" />
+              <ChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#A8A29E]" aria-hidden="true" />
             </div>
           )}
         </div>
@@ -147,7 +148,7 @@ export function TopBar({ activeCaseId }: { activeCaseId?: string }) {
             aria-label="Switch Role View"
             value={currentRolePath}
             onChange={(e) => handleRoleChange(e.target.value)}
-            className="max-w-[175px] rounded border border-[#E5E2DC] bg-[#F8F7F4] px-2.5 py-1.5 text-xs font-medium text-[#141413]"
+            className="max-w-[175px] rounded border border-[#3A3834] bg-[#1E1E1C] px-2.5 py-1.5 text-xs font-medium text-[#F8F7F4]"
           >
             <option value="user">User View</option>
             {orgs.filter((o) => o.active).map((o) => (
@@ -161,7 +162,7 @@ export function TopBar({ activeCaseId }: { activeCaseId?: string }) {
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex items-center justify-center rounded border border-[#E5E2DC] bg-[#FFFFFF] p-2 text-[#141413]"
+            className="inline-flex items-center justify-center rounded border border-[#3A3834] bg-[#1E1E1C] p-2 text-[#F8F7F4]"
           >
             {mobileOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
           </button>
@@ -169,18 +170,18 @@ export function TopBar({ activeCaseId }: { activeCaseId?: string }) {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-[#E5E2DC] bg-[#FFFFFF] px-4 py-3 flex flex-col gap-2 md:hidden">
-          <Link to="/" onClick={() => setMobileOpen(false)} className="touch-target flex items-center text-sm font-medium text-[#141413]">
+        <div className="border-t border-[#2A2926] bg-[#1E1E1C] px-4 py-3 flex flex-col gap-2 md:hidden">
+          <Link to="/" onClick={() => setMobileOpen(false)} className="touch-target flex items-center text-sm font-medium text-[#F8F7F4]">
             New Case Intake
           </Link>
-          <Link to="/profiles" onClick={() => setMobileOpen(false)} className="touch-target flex items-center text-sm font-medium text-[#141413]">
-            Org Profiles & Hot-Swap
+          <Link to="/profiles" onClick={() => setMobileOpen(false)} className="touch-target flex items-center text-sm font-medium text-[#F8F7F4]">
+            Org Profiles &amp; Hot-Swap
           </Link>
-          <Link to="/telemetry" onClick={() => setMobileOpen(false)} className="touch-target flex items-center text-sm font-medium text-[#141413]">
+          <Link to="/telemetry" onClick={() => setMobileOpen(false)} className="touch-target flex items-center text-sm font-medium text-[#F8F7F4]">
             DPDP Aggregated Telemetry
           </Link>
-          <Link to="/logs/outbound" onClick={() => setMobileOpen(false)} className="touch-target flex items-center text-sm font-medium text-[#141413]">
-            Outbound Mail & Webhook Log
+          <Link to="/logs/outbound" onClick={() => setMobileOpen(false)} className="touch-target flex items-center text-sm font-medium text-[#F8F7F4]">
+            Outbound Mail &amp; Webhook Log
           </Link>
         </div>
       )}

@@ -19,7 +19,7 @@ export function StepProgress({ caseId, currentStep, status }: StepProgressProps)
   ];
 
   return (
-    <div className="border-b border-[#E5E2DC] bg-[#FFFFFF]">
+    <div className="border-b border-[#D8D3C8] bg-[#EFECE5]">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 overflow-x-auto px-4 py-2 sm:px-6">
         <div className="flex items-center gap-2 sm:gap-4 text-xs whitespace-nowrap">
           {steps.map((s, idx) => {
@@ -29,10 +29,10 @@ export function StepProgress({ caseId, currentStep, status }: StepProgressProps)
                 {s.enabled ? (
                   <Link
                     to={s.to}
-                    className={`py-1 font-medium transition-subtle ${
+                    className={`py-1 font-semibold transition-subtle ${
                       active
                         ? 'text-[#C23B22] border-b-2 border-[#C23B22]'
-                        : 'text-[#57534E] hover:text-[#141413]'
+                        : 'text-[#44403C] hover:text-[#141413]'
                     }`}
                   >
                     {s.label}
@@ -40,12 +40,12 @@ export function StepProgress({ caseId, currentStep, status }: StepProgressProps)
                 ) : (
                   <span className="py-1 text-[#A8A29E]">{s.label}</span>
                 )}
-                {idx < steps.length - 1 && <span className="text-[#D6D3CD]">/</span>}
+                {idx < steps.length - 1 && <span className="text-[#C7C1B5]">/</span>}
               </div>
             );
           })}
         </div>
-        <span className="hidden sm:inline font-mono-code text-[11px] text-[#57534E] shrink-0">
+        <span className="hidden sm:inline font-mono-code text-[11px] font-medium text-[#141413] bg-[#FFFFFF] border border-[#D8D3C8] px-2 py-0.5 rounded shrink-0">
           {caseId}
         </span>
       </div>

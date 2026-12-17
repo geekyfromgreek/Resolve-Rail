@@ -61,9 +61,16 @@ export function SandboxConsolePage({ activeCaseId }: { activeCaseId?: string }) 
     );
   }
 
+  const orgAccent =
+    org === 'payeasy'
+      ? 'border-t-[#1E3A5F]'
+      : org === 'cyber_intake'
+        ? 'border-t-[#C23B22]'
+        : 'border-t-[#141413]';
+
   return (
     <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6 space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b border-[#E5E2DC] pb-5">
+      <div className={`rounded border border-[#D8D3C8] border-t-4 ${orgAccent} bg-[#FFFFFF] p-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between`}>
         <div>
           <p className="font-mono-code text-[11px] uppercase tracking-wider text-[#C23B22]">
             {data.org.sandbox_label}
@@ -78,7 +85,7 @@ export function SandboxConsolePage({ activeCaseId }: { activeCaseId?: string }) 
         {activeCaseId && (
           <Link
             to={`/cases/${activeCaseId}/track`}
-            className="rounded border border-[#141413] bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium text-[#141413] hover:bg-[#F2EFE9] self-start sm:self-auto"
+            className="rounded border border-[#141413] bg-[#141413] px-3.5 py-2 text-xs font-medium text-[#FFFFFF] hover:bg-[#2B2B29] self-start sm:self-auto"
           >
             Back to User Tracker
           </Link>

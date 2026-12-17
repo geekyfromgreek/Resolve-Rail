@@ -80,13 +80,13 @@ export function ResolvedPage({ onCaseActive }: { onCaseActive: (id: string) => v
 
         {/* Effort & Integrity Metrics Strip */}
         <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded border border-[#E5E2DC] bg-[#FFFFFF] p-4">
-            <div className="text-xs text-[#57534E]">Citizen Effort Ratio</div>
-            <div className="mt-1 font-mono-code text-lg font-semibold text-[#141413] tabular-nums">
+          <div className="rounded border border-[#141413] bg-[#141413] p-4 text-[#F8F7F4]">
+            <div className="text-xs text-[#D6D3CD]">Citizen Effort Ratio</div>
+            <div className="mt-1 font-mono-code text-lg font-semibold text-[#FFFFFF] tabular-nums">
               {orgCount} orgs, 1 submission, 0 retellings
             </div>
           </div>
-          <div className="rounded border border-[#E5E2DC] bg-[#FFFFFF] p-4">
+          <div className="rounded border border-[#D8D3C8] border-t-2 border-t-[#15803D] bg-[#FFFFFF] p-4">
             <div className="text-xs text-[#57534E]">Ledger Integrity Status</div>
             <div className="mt-1 font-mono-code text-lg font-semibold text-[#141413] tabular-nums">
               {caseData.ledger_verification.valid
@@ -94,7 +94,7 @@ export function ResolvedPage({ onCaseActive }: { onCaseActive: (id: string) => v
                 : `Broken at #${caseData.ledger_verification.broken_at_seq}`}
             </div>
           </div>
-          <div className="rounded border border-[#E5E2DC] bg-[#FFFFFF] p-4">
+          <div className="rounded border border-[#D8D3C8] border-t-2 border-t-[#1E3A5F] bg-[#FFFFFF] p-4">
             <div className="text-xs text-[#57534E]">Tail SHA-256 Fingerprint</div>
             <div className="mt-1 font-mono-code text-xs text-[#141413] truncate">
               {caseData.ledger_verification.tail_hash}

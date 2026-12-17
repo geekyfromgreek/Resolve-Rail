@@ -95,33 +95,60 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
   };
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-      <div className="mb-8 border-b border-[#E5E2DC] pb-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="font-mono-code text-[11px] uppercase tracking-wider text-[#57534E]">
-            Stage 1 of 5: Citizen Intake & Local PII Boundary
+    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <div className="mb-7 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end border-b border-[#D8D3C8] pb-6">
+        <div className="lg:col-span-8">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-block bg-[#141413] text-[#F8F7F4] font-mono-code text-[11px] uppercase tracking-wider px-2 py-0.5 rounded-sm">
+              Stage 1 of 5
+            </span>
+            <span className="font-mono-code text-[11px] uppercase tracking-wider text-[#57534E]">
+              Citizen Intake &amp; Local PII Boundary
+            </span>
+          </div>
+          <h1 className="font-serif-title mt-3 text-4xl sm:text-5xl font-medium tracking-tight text-[#141413]">
+            Tell it once.
+          </h1>
+          <p className="mt-2.5 max-w-2xl text-sm sm:text-base text-[#44403C] leading-relaxed">
+            Describe the dispute in plain language and attach supporting files. Sensitive identity numbers are masked locally before structuring, and nothing leaves this boundary without your review at the Consent Gate.
           </p>
-          <span className="font-mono-code text-[11px] text-[#57534E] border border-[#E5E2DC] bg-[#FFFFFF] px-2 py-0.5 rounded">
-            {useCachedAi ? 'Mode: Offline Cached Extractor' : 'Mode: Live LLM + Masking'}
-          </span>
         </div>
-        <h1 className="font-serif-title mt-2 text-3xl sm:text-4xl font-medium tracking-tight text-[#141413]">
-          Tell it once.
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm text-[#57534E] leading-relaxed">
-          Describe the dispute in plain language and attach supporting files. Sensitive identity numbers are masked locally before structuring, and nothing leaves this boundary without your review at the Consent Gate.
-        </p>
+        <div className="lg:col-span-4 rounded border border-[#141413] bg-[#141413] p-4 text-[#F8F7F4]">
+          <div className="flex items-center justify-between border-b border-[#2F2E2A] pb-2">
+            <span className="font-mono-code text-[11px] uppercase tracking-wider text-[#D6D3CD]">
+              Runtime Posture
+            </span>
+            <span className="inline-flex items-center gap-1.5 font-mono-code text-[11px] text-[#FFFFFF]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#C23B22]" aria-hidden="true" />
+              {useCachedAi ? 'Offline Cached' : 'Live LLM'}
+            </span>
+          </div>
+          <div className="mt-2.5 grid grid-cols-3 gap-2 font-mono-code text-[11px] tabular-nums">
+            <div>
+              <div className="text-[#A8A29E]">Schema Gate</div>
+              <div className="font-semibold text-[#FFFFFF]">Strict 2-Phase</div>
+            </div>
+            <div>
+              <div className="text-[#A8A29E]">Disclosure</div>
+              <div className="font-semibold text-[#FFFFFF]">Default Deny</div>
+            </div>
+            <div>
+              <div className="text-[#A8A29E]">Audit</div>
+              <div className="font-semibold text-[#FFFFFF]">SHA-256</div>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Scenario Loader Strip */}
       <section aria-label="Demo Scenarios" className="mb-6">
-        <div className="mb-2 flex items-center justify-between">
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#57534E]">
+        <div className="mb-2.5 flex items-center justify-between">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#141413]">
             Load Reference Scenario
           </span>
           <span className="text-xs text-[#57534E]">All scenarios run offline with fictional sandbox orgs</span>
         </div>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {scenarios.map((sc) => {
             const active = selectedScenarioId === sc.id;
             return (
@@ -129,28 +156,28 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
                 key={sc.id}
                 type="button"
                 onClick={() => applyScenario(sc)}
-                className={`text-left rounded border p-3.5 transition-subtle ${
+                className={`text-left rounded border p-4 transition-subtle ${
                   active
-                    ? 'border-[#C23B22] bg-[#FFFFFF]'
-                    : 'border-[#E5E2DC] bg-[#FFFFFF] hover:border-[#A8A29E]'
+                    ? 'border-[#C23B22] border-l-4 border-l-[#C23B22] bg-[#FFFFFF]'
+                    : 'border-[#D8D3C8] bg-[#FFFFFF] hover:border-[#141413]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[#141413]">{sc.title}</span>
+                  <span className={`text-xs font-semibold ${active ? 'text-[#C23B22]' : 'text-[#141413]'}`}>{sc.title}</span>
                   {active && <span className="h-2 w-2 rounded-full bg-[#C23B22] shrink-0" aria-hidden="true" />}
                 </div>
-                <p className="mt-1 text-xs text-[#57534E] leading-snug">{sc.subtitle}</p>
+                <p className="mt-1.5 text-xs text-[#57534E] leading-snug">{sc.subtitle}</p>
               </button>
             );
           })}
         </div>
       </section>
 
-      <form onSubmit={handleSubmit} className="rounded border border-[#E5E2DC] bg-[#FFFFFF] p-4 sm:p-6 space-y-5">
+      <form onSubmit={handleSubmit} className="rounded border border-[#D8D3C8] border-t-2 border-t-[#141413] bg-[#FFFFFF] p-4 sm:p-6 space-y-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[#E5E2DC] pb-4">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-[#57534E]">Input Language:</span>
-            <div className="inline-flex rounded border border-[#E5E2DC] bg-[#F8F7F4] p-0.5" role="group" aria-label="Input language">
+            <span className="text-xs font-semibold text-[#141413]">Input Language:</span>
+            <div className="inline-flex rounded border border-[#D8D3C8] bg-[#EFECE5] p-0.5" role="group" aria-label="Input language">
               {(['en', 'mr', 'hi'] as const).map((code) => {
                 const label = code === 'en' ? 'English' : code === 'mr' ? 'Marathi' : 'Hindi';
                 return (
@@ -160,8 +187,8 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
                     onClick={() => handleLanguageSwitch(code)}
                     className={`px-3 py-1 text-xs font-medium rounded-sm transition-subtle ${
                       language === code
-                        ? 'bg-[#FFFFFF] text-[#141413] border border-[#E5E2DC]'
-                        : 'text-[#57534E] hover:text-[#141413]'
+                        ? 'bg-[#141413] text-[#FFFFFF]'
+                        : 'text-[#44403C] hover:text-[#141413]'
                     }`}
                   >
                     {label}
@@ -172,7 +199,7 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
           </div>
 
           <div className="flex items-center gap-2">
-            <label htmlFor="auth-user" className="text-xs font-medium text-[#57534E] whitespace-nowrap">
+            <label htmlFor="auth-user" className="text-xs font-semibold text-[#141413] whitespace-nowrap">
               Authorizing User:
             </label>
             <input
@@ -180,22 +207,22 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
               type="text"
               value={authorizingUser}
               onChange={(e) => setAuthorizingUser(e.target.value)}
-              className="w-full sm:w-48 rounded border border-[#E5E2DC] bg-[#F8F7F4] px-2.5 py-1.5 text-xs text-[#141413] focus:border-[#141413] focus:outline-none"
+              className="w-full sm:w-48 rounded border border-[#D8D3C8] bg-[#F8F7F4] px-2.5 py-1.5 text-xs font-medium text-[#141413] focus:border-[#141413] focus:bg-[#FFFFFF] focus:outline-none"
             />
           </div>
         </div>
 
         <div>
-          <label htmlFor="raw-intake" className="block text-xs font-semibold uppercase tracking-wider text-[#57534E] mb-2">
-            Dispute Narrative & Identifiers
+          <label htmlFor="raw-intake" className="block text-xs font-semibold uppercase tracking-wider text-[#141413] mb-2">
+            Dispute Narrative &amp; Identifiers
           </label>
           <textarea
             id="raw-intake"
-            rows={6}
+            rows={5}
             value={rawText}
             onChange={(e) => setRawText(e.target.value)}
             placeholder="Describe what happened, including amounts, UPI transaction IDs, RRNs, account last 4 digits, or claim IDs..."
-            className="w-full rounded border border-[#E5E2DC] bg-[#F8F7F4] p-3 text-sm text-[#141413] leading-relaxed focus:border-[#141413] focus:bg-[#FFFFFF] focus:outline-none"
+            className="w-full rounded border border-[#D8D3C8] bg-[#FAF9F6] p-3.5 text-sm text-[#141413] leading-relaxed focus:border-[#141413] focus:bg-[#FFFFFF] focus:outline-none"
           />
           <p className="mt-1.5 text-xs text-[#57534E]">
             Aadhaar numbers, PANs, full bank account numbers, and mobile numbers in this text will be masked locally before extraction.
@@ -205,7 +232,7 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
         {/* Genuine File Drop Input Zone */}
         <div>
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#57534E]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#141413]">
               Evidence Files ({sampleAttachments.length + uploadedFiles.length} attached)
             </span>
           </div>
@@ -217,14 +244,14 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
             onDragLeave={() => setDragActive(false)}
             onDrop={handleDrop}
             className={`rounded border border-dashed p-4 transition-subtle ${
-              dragActive ? 'border-[#C23B22] bg-[#FCEAE6]/20' : 'border-[#D6D3CD] bg-[#F8F7F4]'
+              dragActive ? 'border-[#C23B22] bg-[#FCEAE6]/30' : 'border-[#C7C1B5] bg-[#F5F2EB]'
             }`}
           >
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <div className="text-xs text-[#57534E]">
+              <div className="text-xs text-[#44403C]">
                 Drop screenshots, bank statements, or claim PDFs here. Each organization receives only items permitted by its policy.
               </div>
-              <label className="touch-target inline-flex cursor-pointer items-center justify-center gap-1.5 rounded border border-[#E5E2DC] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#141413] hover:bg-[#F2EFE9] shrink-0">
+              <label className="touch-target inline-flex cursor-pointer items-center justify-center gap-1.5 rounded border border-[#141413] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#141413] hover:bg-[#EFECE5] shrink-0">
                 <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Attach Files</span>
                 <input
@@ -241,12 +268,12 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
             </div>
 
             {(sampleAttachments.length > 0 || uploadedFiles.length > 0) && (
-              <ul className="mt-3 space-y-1.5 border-t border-[#E5E2DC] pt-3">
+              <ul className="mt-3 space-y-1.5 border-t border-[#D8D3C8] pt-3">
                 {sampleAttachments.map((att, i) => (
                   <li key={`${att.filename}-${i}`} className="flex items-center justify-between gap-2 text-xs">
                     <div className="flex flex-wrap items-center gap-2 min-w-0">
-                      <span className="font-mono-code text-[#141413] truncate">{att.filename}</span>
-                      <span className="rounded bg-[#FFFFFF] border border-[#E5E2DC] px-1.5 py-0.5 font-mono-code text-[11px] text-[#57534E]">
+                      <span className="font-mono-code font-medium text-[#141413] truncate">{att.filename}</span>
+                      <span className="rounded bg-[#FFFFFF] border border-[#D8D3C8] px-1.5 py-0.5 font-mono-code text-[11px] text-[#44403C]">
                         {att.category}
                       </span>
                     </div>
@@ -263,7 +290,7 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
                 {uploadedFiles.map((f, i) => (
                   <li key={`${f.name}-${i}`} className="flex items-center justify-between gap-2 text-xs">
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="font-mono-code text-[#141413] truncate">{f.name}</span>
+                      <span className="font-mono-code font-medium text-[#141413] truncate">{f.name}</span>
                       <span className="font-mono-code text-[11px] text-[#57534E] tabular-nums">
                         {(f.size / 1024).toFixed(1)} KB
                       </span>
@@ -289,14 +316,14 @@ export function StartPage({ onCaseActive }: { onCaseActive: (id: string) => void
           </div>
         )}
 
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2 border-t border-[#E5E2DC]">
-          <span className="text-xs text-[#57534E]">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-3 border-t border-[#E5E2DC]">
+          <span className="text-xs text-[#44403C]">
             Next step: Inspect masked PII tokens, confirm extracted fields, and preview Org Routing.
           </span>
           <button
             type="submit"
             disabled={submitting}
-            className="rounded bg-[#C23B22] px-5 py-2.5 text-sm font-medium text-[#FFFFFF] hover:bg-[#A6311B] transition-subtle disabled:opacity-50"
+            className="rounded bg-[#C23B22] px-6 py-2.5 text-sm font-semibold text-[#FFFFFF] hover:bg-[#A6311B] transition-subtle disabled:opacity-50"
           >
             {submitting ? 'Compiling Record...' : 'Compile Case Record'}
           </button>
